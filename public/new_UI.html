@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <title>IPL Auction Intelligence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --panel: #111821;
+      --panel-2: #171f2a;
+      --line: #28323e;
+      --text: #e8edf3;
+      --muted: #8f9aa8;
+      --gold: #d6b56c;
+      --green: #62d6a1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; color: inherit; }
+    .app { min-height: 100vh; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 248px; padding: 24px 16px 14px; background: #0e141c; border-right: 1px solid #202833; display: flex; flex-direction: column; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 25px; }
+    .brand-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(145deg, #d5b56b, #876b37); color: #10151b; font-weight: 900; }
+    .brand b { font-size: 16px; letter-spacing: 1.2px; }
+    .brand b span { color: var(--gold); }
+    .brand small { display: block; margin-top: 2px; color: #8290a0; font-size: 9px; letter-spacing: 2px; }
+    .workspace { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 10px; border: 1px solid #293341; border-radius: 10px; background: var(--panel-2); }
+    .workspace-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; background: #24374b; color: #b5cfff; font-size: 10px; font-weight: 800; }
+    .workspace div:nth-child(2) { flex: 1; }
+    .workspace b { display: block; font-size: 11px; }
+    .workspace small { display: block; margin-top: 3px; color: #8793a1; font-size: 10px; }
+    .nav-label { padding: 0 10px 8px; color: #647182; font-size: 9px; font-weight: 700; letter-spacing: 1.6px; }
+    .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; margin: 2px 0; padding: 11px 10px; border: 0; border-radius: 8px; background: transparent; color: #9aa5b2; text-align: left; font-size: 12px; }
+    .nav-item.active { background: #1d2936; color: #e9edf3; font-weight: 600; }
+    .nav-item.active::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+    .nav-item:not(.active)::before { content: ""; width: 4px; height: 4px; }
+    .tools-label { margin-top: 22px; }
+    .sidebar-bottom { margin-top: auto; }
+    .profile { width: 100%; display: flex; align-items: center; gap: 9px; padding: 12px 5px 0; border: 0; border-top: 1px solid #252e39; background: none; text-align: left; }
+    .avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #344253; font-size: 10px; font-weight: 700; }
+    .profile div:nth-child(2) { flex: 1; }
+    .profile b { display: block; font-size: 11px; }
+    .profile small { display: block; color: #8793a1; font-size: 10px; }
+    .main { margin-left: 248px; min-height: 100vh; }
+    .topbar { height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; border-bottom: 1px solid #202833; background: rgba(12,17,23,.96); }
+    .breadcrumb { color: #84909e; font-size: 11px; }
+    .breadcrumb span { padding: 0 9px; color: #536071; }
+    .breadcrumb b { color: #e2e8ef; }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .demo-pill { padding: 6px 9px; border: 1px solid #574b31; border-radius: 20px; color: #c3a768; font-size: 9px; letter-spacing: 1px; }
+    .demo-pill::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--gold); }
+    .top-avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: #344253; font-size: 10px; font-weight: 700; }
+    .content { max-width: 1450px; margin: auto; padding: 34px 38px 20px; }
+    .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 23px; }
+    .eyebrow { margin-bottom: 8px; color: #9aa7b5; font-size: 9px; font-weight: 700; letter-spacing: 1.8px; }
+    .welcome-row h1 { margin: 0; font-size: 26px; letter-spacing: -.8px; }
+    .welcome-row p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .secondary-btn { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #303b49; border-radius: 7px; background: #151d27; color: #c5ced8; font-size: 10px; }
+    .event-banner { height: 185px; position: relative; overflow: hidden; margin-bottom: 17px; padding: 24px 27px; border: 1px solid #35404c; border-radius: 12px; background: linear-gradient(105deg, #1b2836 0%, #172330 54%, #202b37 100%); }
+    .event-copy { position: relative; z-index: 2; }
+    .event-tag { padding: 5px 7px; border-radius: 4px; background: #4a3e27; color: #e2c47e; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+    .event-banner h2 { margin: 11px 0 4px; font-size: 26px; }
+    .event-banner p { margin: 0; color: #a3afbb; font-size: 11px; }
+    .event-details { display: flex; gap: 20px; margin-top: 17px; color: #9eabb8; font-size: 9px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 32px; }
+    .metric-card { padding: 15px 16px; border: 1px solid #252f3a; border-radius: 9px; background: var(--panel); }
+    .metric-top { display: flex; justify-content: space-between; color: #8f9aa8; font-size: 10px; }
+    .metric-value { margin: 10px 0 4px; font-size: 23px; font-weight: 700; }
+    .metric-note { color: #758292; font-size: 9px; }
+    .metric-note.positive { color: var(--green); }
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px; }
+    .section-heading h2 { margin: 0; font-size: 17px; }
+    .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
+    .text-btn { border: 0; background: none; color: #d5b66f; font-size: 10px; font-weight: 600; }
+    .market-toolbar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .search-box { width: min(360px, 48%); display: flex; align-items: center; padding: 0 11px; border: 1px solid #293441; border-radius: 7px; background: var(--panel); }
+    .search-box input { width: 100%; height: 35px; border: 0; outline: 0; background: none; color: var(--text); font-size: 10px; }
+    .toolbar-controls { display: flex; gap: 8px; }
+    .select-wrap { display: flex; align-items: center; padding: 0 9px; border: 1px solid #293441; border-radius: 7px; background: var(--panel); }
+    .select-wrap select { min-width: 85px; padding: 9px 0; border: 0; outline: 0; background: transparent; color: #c4cdd7; font-size: 10px; }
+    .select-wrap option { background: #141c26; }
+    .market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .market-card { padding: 14px 15px; border: 1px solid #28323e; border-radius: 10px; background: var(--panel); transition: .18s; }
+    .market-card:hover { transform: translateY(-2px); border-color: #6d6045; }
+    .market-card-top { display: flex; justify-content: space-between; align-items: center; }
+    .player-avatar { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #39495a; border-radius: 9px; background: linear-gradient(140deg, #2a3b4c, #1d2936); color: #d6c18f; font-size: 11px; font-weight: 700; }
+    .watch-btn { border: 0; background: none; color: #738091; }
+    .watch-btn.watched { color: var(--gold); }
+    .player-name { margin-top: 10px; font-size: 14px; font-weight: 700; }
+    .player-meta { margin-top: 3px; color: #8995a3; font-size: 9px; }
+    .market-divider { height: 1px; margin: 13px 0 11px; background: #27313d; }
+    .probability-row { display: flex; justify-content: space-between; color: #8793a1; font-size: 9px; }
+    .probability { color: #e7edf4; font-size: 17px; font-weight: 700; }
+    .team-prediction { display: flex; align-items: center; gap: 9px; margin: 10px 0; }
+    .team-mark { width: 31px; height: 31px; display: grid; flex-shrink: 0; place-items: center; border: 1px solid var(--team); border-radius: 8px; color: var(--team); font-size: 9px; font-weight: 800; }
+    .team-name { flex: 1; }
+    .team-name b { display: block; font-size: 10px; }
+    .team-name small { display: block; margin-top: 3px; color: #788594; font-size: 8px; }
+    .change { color: var(--green); font-size: 9px; }
+    .prob-bar { height: 4px; overflow: hidden; border-radius: 5px; background: #28323e; }
+    .prob-bar span { display: block; height: 100%; border-radius: 5px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .confidence { color: #93a0ad; font-size: 8px; }
+    .predict-link { border: 0; background: none; color: #d4b36b; font-size: 9px; font-weight: 600; }
+    .empty-state { padding: 30px; border: 1px solid #28323e; border-radius: 9px; background: var(--panel); color: #8793a1; text-align: center; font-size: 11px; }
+    .lower-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 13px; margin-top: 20px; }
+    .panel { padding: 16px; border: 1px solid #28323e; border-radius: 10px; background: var(--panel); }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; }
+    .panel-heading h3 { margin: 0; font-size: 13px; }
+    .activity-list { margin-top: 14px; }
+    .activity-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #242e39; }
+    .activity-copy { flex: 1; }
+    .activity-copy b { display: block; font-size: 10px; }
+    .activity-copy span { display: block; color: #7f8b99; font-size: 8px; }
+    .activity-item strong { font-size: 9px; }
+    .positive { color: #69c99e; }
+    .negative { color: #d78d8d; }
+    .activity-item small { min-width: 58px; color: #6e7b8b; text-align: right; font-size: 8px; }
+    .no-predictions { min-height: 125px; display: grid; place-content: center; text-align: center; color: #8793a1; }
+    .no-predictions b { color: var(--text); font-size: 10px; }
+    .no-predictions p { max-width: 250px; margin: 6px auto; font-size: 9px; }
+    .prediction-line { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #242e39; }
+    .prediction-line b, .prediction-line small { display: block; }
+    .prediction-line small { color: #7f8b99; font-size: 8px; }
+    .prediction-line strong { color: #d5b66f; font-size: 9px; }
+    footer { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; padding: 15px 0 5px; border-top: 1px solid #202a35; color: #667383; font-size: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 18px; background: #05080cbd; backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(510px, 100%); padding: 23px; border: 1px solid #3a4654; border-radius: 14px; background: #151e29; box-shadow: 0 25px 90px #0009; }
+    .modal-head { display: flex; justify-content: space-between; }
+    .modal h2 { margin: 0; font-size: 19px; }
+    .modal-description { color: #94a0ae; font-size: 10px; }
+    .team-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 10px 0 19px; }
+    .team-option { display: flex; align-items: center; gap: 5px; padding: 7px 6px; border: 1px solid #34404d; border-radius: 7px; background: #111821; font-size: 9px; }
+    .team-option.selected { border-color: #c4a665; background: #342e22; color: #f1d99e; }
+    .points-heading { display: flex; justify-content: space-between; }
+    .points-slider { width: 100%; accent-color: #d5b66f; }
+    .primary-btn { width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 7px; background: #d3b16a; color: #161a20; font-size: 10px; font-weight: 700; }
+    .toast { position: fixed; right: 25px; bottom: 24px; z-index: 50; display: none; padding: 12px 15px; border: 1px solid #376b55; border-radius: 9px; background: #1c342b; color: #b5edcf; font-size: 10px; }
+    .toast.show { display: block; }
+    .mobile-menu { display: none; }
+    .scrim { display: none; }
+    @media (max-width: 1150px) {
+      .content { padding: 28px 25px; } .topbar { padding: 0 25px; }
+      .market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); transition: transform .22s; }
+      .sidebar.open { transform: translateX(0); }
+      .scrim.open { position: fixed; inset: 0; z-index: 19; display: block; background: #0009; }
+      .main { margin-left: 0; }
+      .mobile-menu { display: block; border: 0; background: none; }
+      .topbar { height: 58px; padding: 0 18px; }
+      .content { padding: 25px 18px; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .content { padding: 22px 13px; }
+      .welcome-row { align-items: flex-start; gap: 10px; }
+      .welcome-row h1 { font-size: 22px; }
+      .secondary-btn { padding: 9px; }
+      .event-banner { height: 180px; padding: 19px; }
+      .event-banner h2 { font-size: 22px; }
+      .event-details { gap: 8px; flex-wrap: wrap; }
+      .metrics-grid { gap: 8px; }
+      .metric-card { padding: 12px; }
+      .section-heading { align-items: flex-start; }
+      .market-toolbar { flex-direction: column; }
+      .search-box { width: 100%; }
+      .toolbar-controls { width: 100%; }
+      .select-wrap { flex: 1; }
+      .select-wrap select { width: 100%; }
+      .market-grid { grid-template-columns: 1fr; }
+      .team-options { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-wrap: wrap; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="scrim" id="scrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-icon">AI</div><div><b>AUCTION<span>IQ</span></b><small>IPL INTELLIGENCE</small></div></div>
+      <div class="workspace"><div class="workspace-mark">IPL</div><div><b>IPL Auction 2026</b><small>Demo workspace</small></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <button class="nav-item active" data-page="Overview">Overview</button>
+        <button class="nav-item" data-page="Player markets">Player markets</button>
+        <button class="nav-item" data-page="Team analysis">Team analysis</button>
+        <button class="nav-item" data-page="My predictions">My predictions</button>
+      </nav>
+      <div class="nav-label tools-label">TOOLS</div>
+      <nav>
+        <button class="nav-item" data-page="Data explorer">Data explorer</button>
+        <button class="nav-item" data-page="Model insights">Model insights</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="profile"><div class="avatar">BA</div><div><b>Guest analyst</b><small>Local preview</small></div></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">Menu</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbPage">Overview</b></div>
+        <div class="topbar-right"><span class="demo-pill">DEMO DATA</span><div class="top-avatar">BA</div></div>
+      </header>
+      <div class="content">
+        <section class="welcome-row">
+          <div><div class="eyebrow">AUCTION INTELLIGENCE</div><h1 id="pageTitle">Auction overview</h1><p>Understand player demand, franchise needs, and where the smart money would go.</p></div>
+          <button class="secondary-btn" id="refreshBtn">Refresh data</button>
+        </section>
+        <section class="event-banner">
+          <div class="event-copy"><span class="event-tag">UPCOMING EVENT</span><h2>IPL Player Auction</h2><p>Explore predicted player destinations before the hammer falls.</p><div class="event-details"><span>Auction date to be announced</span><span>10 franchises</span><span>Purse & squad analysis</span></div></div>
+        </section>
+        <section class="metrics-grid">
+          <article class="metric-card"><div class="metric-top"><span>Players tracked</span></div><div class="metric-value">282</div><div class="metric-note">Across all auction sets</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Franchises analyzed</span></div><div class="metric-value">10</div><div class="metric-note">Squad needs & purse balance</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Predictions published</span></div><div class="metric-value">06</div><div class="metric-note">Illustrative demo markets</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Your virtual points</span></div><div class="metric-value" id="pointsValue">1,000</div><div class="metric-note positive" id="predictionCount">0 predictions submitted</div></article>
+        </section>
+        <section class="section-heading"><div><div class="eyebrow">MODEL SIGNALS</div><h2>Player destination markets</h2><p>Model-estimated probability of each player's most likely franchise.</p></div></section>
+        <section class="market-toolbar">
+          <div class="search-box"><input id="search" type="search" placeholder="Search players, roles, countries..." aria-label="Search players"></div>
+          <div class="toolbar-controls">
+            <div class="select-wrap"><select id="roleFilter" aria-label="Filter by role"><option>All players</option><option>Fast bowler</option><option>All-rounder</option><option>Finisher</option><option>Wicketkeeper</option></select></div>
+            <div class="select-wrap"><select id="sort" aria-label="Sort players"><option>Top probability</option><option>Biggest movers</option><option>Lowest probability</option></select></div>
+          </div>
+        </section>
+        <section class="market-grid" id="marketGrid"></section>
+        <div class="empty-state" id="emptyState" hidden>No players match your search. Try a different name or filter.</div>
+        <section class="lower-grid">
+          <div class="panel"><div class="panel-heading"><div><div class="eyebrow">LIVE MODEL FEED</div><h3>Recent probability shifts</h3></div></div>
+            <div class="activity-list">
+              <div class="activity-item"><div class="activity-copy"><b>Cameron Green</b><span>MI probability increased</span></div><strong class="positive">+8.4%</strong><small>2 min ago</small></div>
+              <div class="activity-item"><div class="activity-copy"><b>Rachin Ravindra</b><span>CSK moved into top position</span></div><strong class="positive">+4.1%</strong><small>8 min ago</small></div>
+              <div class="activity-item"><div class="activity-copy"><b>Mitchell Starc</b><span>RCB probability adjusted</span></div><strong class="negative">-2.3%</strong><small>14 min ago</small></div>
+            </div>
+          </div>
+          <div class="panel"><div class="panel-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h3>My predictions</h3></div></div><div id="predictionList" class="no-predictions"><div><b>Your prediction slip is empty</b><p>Pick a player market and make your first prediction using virtual points.</p></div></div></div>
+        </section>
+        <footer><span>AUCTION IQ · IPL Auction Intelligence</span><span>Virtual points only. No real-money betting.</span><span>Prototype v0.1</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><div><div class="eyebrow">VIRTUAL PREDICTION</div><h2 id="modalTitle">Who will sign this player?</h2></div><button id="closeModal" aria-label="Close">X</button></div>
+      <p class="modal-description">Choose the franchise you think will acquire this player.</p>
+      <div class="team-options" id="teamOptions"></div>
+      <div class="points-heading"><span>VIRTUAL POINTS TO COMMIT</span><b id="pointsLabel">100 pts</b></div>
+      <input class="points-slider" id="pointsSlider" type="range" min="10" max="500" step="10" value="100">
+      <button class="primary-btn" id="savePrediction">Confirm prediction</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const teams = [
+      ["CSK","Chennai Super Kings","#e9b949"],["MI","Mumbai Indians","#4b8bd8"],
+      ["RCB","Royal Challengers Bengaluru","#e45b5b"],["KKR","Kolkata Knight Riders","#a88ad8"],
+      ["SRH","Sunrisers Hyderabad","#ed8a43"],["RR","Rajasthan Royals","#e28ab5"],
+      ["DC","Delhi Capitals","#6c9de2"],["PBKS","Punjab Kings","#d96a73"],
+      ["GT","Gujarat Titans","#7c91a7"],["LSG","Lucknow Super Giants","#64b8c9"]
+    ];
+    const markets = [
+      {id:1,player:"Cameron Green",role:"All-rounder",country:"Australia",team:"MI",probability:72,change:8.4,confidence:"High"},
+      {id:2,player:"Rachin Ravindra",role:"Batting all-rounder",country:"New Zealand",team:"CSK",probability:64,change:4.1,confidence:"High"},
+      {id:3,player:"Mitchell Starc",role:"Fast bowler",country:"Australia",team:"RCB",probability:58,change:-2.3,confidence:"Medium"},
+      {id:4,player:"Shahrukh Khan",role:"Finisher",country:"India",team:"PBKS",probability:51,change:6.7,confidence:"Medium"},
+      {id:5,player:"Gerald Coetzee",role:"Fast bowler",country:"South Africa",team:"GT",probability:43,change:-1.8,confidence:"Medium"},
+      {id:6,player:"Devon Conway",role:"Wicketkeeper batter",country:"New Zealand",team:"CSK",probability:39,change:2.2,confidence:"Low"}
+    ];
+    let selectedMarket = null;
+    let selectedTeam = null;
+    let predictions = [];
+
+    const teamByCode = code => teams.find(team => team[0] === code);
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+    function renderMarkets() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const role = document.getElementById("roleFilter").value;
+      const sort = document.getElementById("sort").value;
+      let rows = markets.filter(market => `${market.player} ${market.role} ${market.country} ${market.team}`.toLowerCase().includes(query));
+      if (role !== "All players") rows = rows.filter(market => market.role.toLowerCase().includes(role.toLowerCase()));
+      if (sort === "Lowest probability") rows.sort((a,b) => a.probability - b.probability);
+      else if (sort === "Biggest movers") rows.sort((a,b) => Math.abs(b.change) - Math.abs(a.change));
+      else rows.sort((a,b) => b.probability - a.probability);
+
+      document.getElementById("emptyState").hidden = rows.length !== 0;
+      document.getElementById("marketGrid").innerHTML = rows.map(market => {
+        const team = teamByCode(market.team);
+        const initials = market.player.split(" ").map(word => word[0]).join("").slice(0, 2);
+        return `<article class="market-card">
+          <div class="market-card-top"><div class="player-avatar">${escapeHtml(initials)}</div><button class="watch-btn" data-watch="${market.id}" aria-label="Watch ${escapeHtml(market.player)}">★</button></div>
+          <div class="player-name">${escapeHtml(market.player)}</div>
+          <div class="player-meta">${escapeHtml(market.role)} · ${escapeHtml(market.country)}</div>
+          <div class="market-divider"></div>
+          <div class="probability-row"><span>Most likely destination</span><span class="probability">${market.probability}%</span></div>
+          <div class="team-prediction"><span class="team-mark" style="--team:${team[2]}">${team[0]}</span><div class="team-name"><b>${escapeHtml(team[1])}</b><small>Model's top pick</small></div><span class="change">${market.change > 0 ? "+" : ""}${market.change}%</span></div>
+          <div class="prob-bar"><span style="width:${market.probability}%;background:${team[2]}"></span></div>
+          <div class="card-footer"><span class="confidence">${escapeHtml(market.confidence)} confidence</span><button class="predict-link" data-predict="${market.id}">Make prediction →</button></div>
+        </article>`;
+      }).join("");
+    }
+
+    function openModal(market) {
+      selectedMarket = market;
+      selectedTeam = market.team;
+      document.getElementById("modalTitle").textContent = `Who will sign ${market.player}?`;
+      document.getElementById("teamOptions").innerHTML = teams.map(team =>
+        `<button class="team-option ${team[0] === selectedTeam ? "selected" : ""}" data-team="${team[0]}" style="--team:${team[2]}"><span>${team[0]}</span></button>`
+      ).join("");
+      document.getElementById("pointsSlider").value = "100";
+      document.getElementById("pointsLabel").textContent = "100 pts";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    document.getElementById("search").addEventListener("input", renderMarkets);
+    document.getElementById("roleFilter").addEventListener("change", renderMarkets);
+    document.getElementById("sort").addEventListener("change", renderMarkets);
+    document.getElementById("marketGrid").addEventListener("click", event => {
+      const watch = event.target.closest("[data-watch]");
+      if (watch) {
+        watch.classList.toggle("watched");
+        return;
+      }
+      const predict = event.target.closest("[data-predict]");
+      if (predict) openModal(markets.find(market => market.id === Number(predict.dataset.predict)));
+    });
+    document.getElementById("teamOptions").addEventListener("click", event => {
+      const button = event.target.closest("[data-team]");
+      if (!button) return;
+      selectedTeam = button.dataset.team;
+      document.querySelectorAll(".team-option").forEach(option => option.classList.remove("selected"));
+      button.classList.add("selected");
+    });
+    document.getElementById("pointsSlider").addEventListener("input", event => {
+      document.getElementById("pointsLabel").textContent = `${event.target.value} pts`;
+    });
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeModal();
+    });
+    document.getElementById("savePrediction").addEventListener("click", () => {
+      const points = Number(document.getElementById("pointsSlider").value);
+      predictions.push({ player: selectedMarket.player, team: selectedTeam, points });
+      document.getElementById("predictionCount").textContent = `${predictions.length} predictions submitted`;
+      document.getElementById("predictionList").className = "";
+      document.getElementById("predictionList").innerHTML = predictions.slice(-3).reverse().map(prediction =>
+        `<div class="prediction-line"><div><b>${escapeHtml(prediction.player)}</b><small>Picked ${escapeHtml(prediction.team)}</small></div><strong>${prediction.points} pts</strong></div>`
+      ).join("");
+      closeModal();
+      showToast(`Prediction saved: ${selectedMarket.player} → ${selectedTeam} · ${points} virtual points`);
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => showToast("Data refresh is not connected. Showing demo data."));
+    document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      const page = button.dataset.page;
+      document.getElementById("breadcrumbPage").textContent = page;
+      document.getElementById("pageTitle").textContent = page === "Overview" ? "Auction overview" : page;
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("scrim").classList.remove("open");
+    }));
+    document.getElementById("mobileMenu").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("scrim").classList.add("open");
+    });
+    document.getElementById("scrim").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("scrim").classList.remove("open");
+    });
+    renderMarkets();
+  </script>
+</body>
+</html>
