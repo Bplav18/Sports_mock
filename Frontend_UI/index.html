@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuctionIQ – Trade the IPL auction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<div class="top">
+<button class="logo" onclick="go('home')" aria-label="AuctionIQ home"><i>&#9650;</i>AuctionIQ</button>
+<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search players or teams" aria-label="Search markets"></div>
+<div class="right"><button class="link" id="lp" onclick="go('port')">Portfolio</button><span class="cash" id="cash"></span></div>
+</div>
+<div class="cats" id="cats"></div>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
