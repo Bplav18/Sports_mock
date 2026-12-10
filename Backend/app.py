@@ -9,6 +9,7 @@ import pandas as pd
 from pydantic import BaseModel
 from simulator import run_monte_carlo_rollouts
 from train_ranker import CAT_COLS, FEATURE_COLS, build_candidate_grid, get_initial_teams_2027
+from team_intelligence import aggregate_team_needs, load_evidence, rank_players_for_teams
 
 app = FastAPI(title="IPL 2027 Live Auction Predictor API")
 app.add_middleware(
@@ -141,6 +142,34 @@ def get_predictions(top_k: int = 5):
           app.state.remaining_players,
           top_k=top_k,
       ),
+  }
+
+
+@app.get("/intelligence/teams")
+def get_team_intelligence():
+  """Show evidence-backed role needs for all franchises."""
+  evidence = load_evidence(DATA_DIR / "team_evidence.json")
+  team_ids = app.state.teams["team_id"].tolist()
+  needs = aggregate_team_needs(evidence, team_ids)
+  return {
+      "method": "source-weighted evidence aggregation; not a probability model",
+      "evidence_records": len(evidence),
+      "team_needs": needs,
+  }
+
+
+@app.get("/intelligence/predictions")
+def get_intelligence_predictions(top_k: int = 5):
+  """Rank eligible players only where evidence of a team need exists."""
+  evidence = load_evidence(DATA_DIR / "team_evidence.json")
+  needs = aggregate_team_needs(evidence, app.state.teams["team_id"].tolist())
+  predictions = rank_players_for_teams(
+      app.state.teams, app.state.remaining_players, needs, top_k=top_k
+  )
+  return {
+      "method": "evidence-backed role fit; not calibrated acquisition odds",
+      "predictions": predictions,
+      "note": "No predictions are returned for roles without evidence records.",
   }
 
 
