@@ -7,9 +7,8 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel
-from simulator import run_monte_carlo_rollouts
+from engine import role_have_from_squads, run_auction_simulations
 from train_ranker import CAT_COLS, FEATURE_COLS, build_candidate_grid, get_initial_teams_2027
-from team_intelligence import aggregate_team_needs, load_evidence, rank_players_for_teams
 
 app = FastAPI(title="IPL 2027 Live Auction Predictor API")
 app.add_middleware(
@@ -29,6 +28,14 @@ class LotResult(BaseModel):
   sold: bool
   winning_team: Optional[str] = None
   price_cr: float = 0.0
+
+
+def add_to_squad(role_have: pd.DataFrame, team: str, role: str) -> pd.DataFrame:
+  """Count a newly bought player in the team's role totals."""
+  updated = role_have.copy()
+  if team in updated.index and role in updated.columns:
+    updated.loc[team, role] += 1
+  return updated
 
 
 def apply_lot_result(
@@ -95,6 +102,7 @@ def startup() -> None:
   app.state.all_players = pd.read_parquet("players_2027.parquet")
   app.state.teams = get_initial_teams_2027()
   app.state.remaining_players = app.state.all_players.copy()
+  app.state.role_have = role_have_from_squads()
 
   if EVENTS_PATH.exists():
     with EVENTS_PATH.open("r", encoding="utf-8") as f:
@@ -113,6 +121,10 @@ def startup() -> None:
               ev.get("winning_team"),
               float(ev.get("price_cr", 0.0)),
           )
+          if bool(ev["sold"]) and ev.get("winning_team"):
+            app.state.role_have = add_to_squad(
+                app.state.role_have, ev["winning_team"], match.iloc[0]["role"]
+            )
           app.state.remaining_players = app.state.remaining_players[
               app.state.remaining_players["player_id"] != ev["player_id"]
           ]
@@ -145,36 +157,8 @@ def get_predictions(top_k: int = 5):
   }
 
 
-@app.get("/intelligence/teams")
-def get_team_intelligence():
-  """Show evidence-backed role needs for all franchises."""
-  evidence = load_evidence(DATA_DIR / "team_evidence.json")
-  team_ids = app.state.teams["team_id"].tolist()
-  needs = aggregate_team_needs(evidence, team_ids)
-  return {
-      "method": "source-weighted evidence aggregation; not a probability model",
-      "evidence_records": len(evidence),
-      "team_needs": needs,
-  }
-
-
-@app.get("/intelligence/predictions")
-def get_intelligence_predictions(top_k: int = 5):
-  """Rank eligible players only where evidence of a team need exists."""
-  evidence = load_evidence(DATA_DIR / "team_evidence.json")
-  needs = aggregate_team_needs(evidence, app.state.teams["team_id"].tolist())
-  predictions = rank_players_for_teams(
-      app.state.teams, app.state.remaining_players, needs, top_k=top_k
-  )
-  return {
-      "method": "evidence-backed role fit; not calibrated acquisition odds",
-      "predictions": predictions,
-      "note": "No predictions are returned for roles without evidence records.",
-  }
-
-
 @app.get("/markets")
-def get_markets(n_simulations: int = 100):
+def get_markets(n_simulations: int = 300):
   teams, remaining = app.state.teams, app.state.remaining_players
   if remaining.empty:
     return {"markets": []}
@@ -184,31 +168,35 @@ def get_markets(n_simulations: int = 100):
       len(remaining),
       n_simulations,
       int(pd.util.hash_pandas_object(teams, index=False).sum()),
+      int(app.state.role_have.to_numpy().sum()),
+      tuple(app.state.role_have.to_numpy().ravel().tolist()),
   )
   cache = getattr(app.state, "markets_cache", None)
   if cache and cache["key"] == key:
     return cache["data"]
 
-  mc = run_monte_carlo_rollouts(
-      app.state.booster, teams, remaining, n_simulations=n_simulations
+  mc = run_auction_simulations(
+      teams, remaining, app.state.role_have, n_simulations=n_simulations
   )
-  meta = remaining.drop_duplicates("player_name").set_index("player_name")
+  meta = remaining.drop_duplicates("player_id").set_index("player_id")
   team_ids = teams["team_id"].tolist()
 
   markets = []
   for _, r in mc.iterrows():
-    m = meta.loc[r["player_name"]]
+    m = meta.loc[r["player_id"]]
     markets.append({
-        "player_id": str(m["player_id"]),
+        "player_id": str(r["player_id"]),
         "player_name": r["player_name"],
         "role": str(m["role"]),
         "is_overseas": int(m["is_overseas"]),
         "base_price_lakhs": int(m["base_price_lakhs"]),
         "avg_price_cr": float(r["avg_price_cr"]),
+        "value": float(r["value"]),
         "odds": {t: round(float(r[f"P({t})"]) * 100, 1) for t in team_ids},
         "unsold": round(float(r["P(UNSOLD)"]) * 100, 1),
     })
-  markets.sort(key=lambda x: max(x["odds"].values()), reverse=True)
+  # Biggest names first
+  markets.sort(key=lambda x: x["value"], reverse=True)
 
   data = {"markets": markets}
   app.state.markets_cache = {"key": key, "data": data}
@@ -233,6 +221,10 @@ def post_lot_result(result: LotResult):
       result.winning_team,
       result.price_cr,
   )
+  if result.sold and result.winning_team:
+    app.state.role_have = add_to_squad(
+        app.state.role_have, result.winning_team, match.iloc[0]["role"]
+    )
   app.state.remaining_players = app.state.remaining_players[
       app.state.remaining_players["player_id"] != result.player_id
   ]
@@ -254,4 +246,5 @@ def reset_state():
     EVENTS_PATH.unlink()
   app.state.teams = get_initial_teams_2027()
   app.state.remaining_players = app.state.all_players.copy()
+  app.state.role_have = role_have_from_squads()
   return {"status": "reset", "teams": app.state.teams.to_dict(orient="records")}

@@ -60,6 +60,9 @@ def main() -> None:
       "prev_team": raw["prev_team"],
       "bowl_type": raw["bowl_style"].map(bowl_type),
   })
+  # Experience columns used by engine.py (blank in the list means 0)
+  for col in ["test_caps", "odi_caps", "t20_caps", "ipl_caps", "ipl_2026_matches"]:
+    out[col] = pd.to_numeric(raw[col], errors="coerce").fillna(0).astype(int)
   assert out["role"].notna().all(), "Unknown specialism in list"
 
   for i, col in enumerate(

@@ -1,5 +1,5 @@
 // Where your FastAPI server runs (start it with: uvicorn app:app --reload --port 8001)
-const API="http://127.0.0.1:8001";
+const API="http://localhost:8001";
 const FILT={"Batter":"Batter","Bowler":"Bowler","All-Rounder":"Allrounder","Wicketkeeper":"Keeper"};
 const DEMO=[
 {n:"Cameron Green",r:"All-rounder, Australia",f:"Allrounder",v:18400,o:{KKR:72,MI:11,RCB:8,CSK:4}},
@@ -80,11 +80,11 @@ function port(){
 }
 async function loadLive(){
  try{
-  const r=await fetch(API+"/markets?n_simulations=20");if(!r.ok)throw new Error("HTTP "+r.status);
+  const r=await fetch(API+"/markets?n_simulations=300");if(!r.ok)throw new Error("HTTP "+r.status);
   const d=await r.json();if(!d.markets||!d.markets.length)throw new Error("no markets returned");
   P=d.markets.map(m=>({n:m.player_name,r:m.role+(m.is_overseas?", overseas":", Indian"),f:FILT[m.role]||"Batter",
    foot:"Base ₹"+(m.base_price_lakhs/100)+" Cr · Est. ₹"+m.avg_price_cr+" Cr",
-   o:Object.fromEntries(Object.entries(m.odds).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>[t,Math.min(99,Math.max(1,Math.round(v)))]))}));
+   o:Object.fromEntries(Object.entries({...m.odds,Unsold:m.unsold}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>[t,Math.min(99,Math.max(1,Math.round(v)))]))}));
   S.src="live";if(S.view==="mkt")S.view="home";render();
  }catch(e){console.warn("Using demo odds:",e.message)}
 }
