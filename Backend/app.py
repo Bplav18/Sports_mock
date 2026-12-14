@@ -1,7 +1,8 @@
 import json
+import os
 from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import lightgbm as lgb
 import numpy as np
@@ -21,6 +22,17 @@ app.add_middleware(
 DATA_DIR = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
 EVENTS_PATH = DATA_DIR / "auction_events.jsonl"
+
+
+# Optional protection for the endpoints that change the auction.
+# Locally you can ignore this. Before putting the API online, start it with:
+#   ADMIN_KEY=some-secret uvicorn app:app --port 8001
+ADMIN_KEY = os.environ.get("ADMIN_KEY")
+
+
+def require_admin(x_admin_key: Optional[str] = Header(default=None)) -> None:
+  if ADMIN_KEY and x_admin_key != ADMIN_KEY:
+    raise HTTPException(status_code=401, detail="Wrong or missing admin key")
 
 
 class LotResult(BaseModel):
@@ -96,38 +108,46 @@ def compute_predictions(
   ]].to_dict(orient="records")
 
 
-@app.on_event("startup")
-def startup() -> None:
-  app.state.booster = lgb.Booster(model_file="ipl_ranker.txt")
-  app.state.all_players = pd.read_parquet("players_2027.parquet")
+def read_events() -> list[dict]:
+  if not EVENTS_PATH.exists():
+    return []
+  with EVENTS_PATH.open("r", encoding="utf-8") as f:
+    return [json.loads(line) for line in f if line.strip()]
+
+
+def rebuild_state() -> None:
+  """Start from the opening state and replay every recorded lot."""
   app.state.teams = get_initial_teams_2027()
   app.state.remaining_players = app.state.all_players.copy()
   app.state.role_have = role_have_from_squads()
 
-  if EVENTS_PATH.exists():
-    with EVENTS_PATH.open("r", encoding="utf-8") as f:
-      for line in f:
-        if not line.strip():
-          continue
-        ev = json.loads(line)
-        match = app.state.remaining_players[
-            app.state.remaining_players["player_id"] == ev["player_id"]
-        ]
-        if not match.empty:
-          app.state.teams = apply_lot_result(
-              app.state.teams,
-              match.iloc[0],
-              bool(ev["sold"]),
-              ev.get("winning_team"),
-              float(ev.get("price_cr", 0.0)),
-          )
-          if bool(ev["sold"]) and ev.get("winning_team"):
-            app.state.role_have = add_to_squad(
-                app.state.role_have, ev["winning_team"], match.iloc[0]["role"]
-            )
-          app.state.remaining_players = app.state.remaining_players[
-              app.state.remaining_players["player_id"] != ev["player_id"]
-          ]
+  for ev in read_events():
+    match = app.state.remaining_players[
+        app.state.remaining_players["player_id"] == ev["player_id"]
+    ]
+    if match.empty:
+      continue
+    app.state.teams = apply_lot_result(
+        app.state.teams,
+        match.iloc[0],
+        bool(ev["sold"]),
+        ev.get("winning_team"),
+        float(ev.get("price_cr", 0.0)),
+    )
+    if bool(ev["sold"]) and ev.get("winning_team"):
+      app.state.role_have = add_to_squad(
+          app.state.role_have, ev["winning_team"], match.iloc[0]["role"]
+      )
+    app.state.remaining_players = app.state.remaining_players[
+        app.state.remaining_players["player_id"] != ev["player_id"]
+    ]
+
+
+@app.on_event("startup")
+def startup() -> None:
+  app.state.booster = lgb.Booster(model_file="ipl_ranker.txt")
+  app.state.all_players = pd.read_parquet("players_2027.parquet")
+  rebuild_state()
 
 
 @app.get("/state")
@@ -140,8 +160,40 @@ def get_state():
           "role",
           "is_overseas",
           "base_price_lakhs",
+          "set_order",
+          "set_code",
       ]].to_dict(orient="records"),
   }
+
+
+@app.get("/results")
+def get_results():
+  names = app.state.all_players.set_index("player_id")["player_name"]
+  return {
+      "results": [
+          {
+              "player_id": ev["player_id"],
+              "player_name": names.get(ev["player_id"], ev["player_id"]),
+              "sold": bool(ev["sold"]),
+              "winning_team": ev.get("winning_team"),
+              "price_cr": float(ev.get("price_cr", 0.0)),
+          }
+          for ev in read_events()
+      ]
+  }
+
+
+@app.post("/undo-last", dependencies=[Depends(require_admin)])
+def undo_last():
+  events = read_events()
+  if not events:
+    raise HTTPException(status_code=404, detail="Nothing to undo")
+  last = events.pop()
+  with EVENTS_PATH.open("w", encoding="utf-8") as f:
+    for ev in events:
+      f.write(json.dumps(ev) + "\n")
+  rebuild_state()
+  return {"undone": last, "players_left": len(app.state.remaining_players)}
 
 
 @app.get("/predictions")
@@ -203,8 +255,12 @@ def get_markets(n_simulations: int = 300):
   return data
 
 
-@app.post("/lot-result")
+@app.post("/lot-result", dependencies=[Depends(require_admin)])
 def post_lot_result(result: LotResult):
+  if result.sold and (not result.winning_team or result.price_cr <= 0):
+    raise HTTPException(
+        status_code=400, detail="A sold lot needs a team and a price above 0"
+    )
   match = app.state.remaining_players[
       app.state.remaining_players["player_id"] == result.player_id
   ]
@@ -240,11 +296,16 @@ def post_lot_result(result: LotResult):
   }
 
 
-@app.post("/reset")
+@app.post("/reset", dependencies=[Depends(require_admin)])
 def reset_state():
   if EVENTS_PATH.exists():
     EVENTS_PATH.unlink()
   app.state.teams = get_initial_teams_2027()
   app.state.remaining_players = app.state.all_players.copy()
   app.state.role_have = role_have_from_squads()
-  return {"status": "reset", "teams": app.state.teams.to_dict(orient="records")}
+  return {
+      "status": "reset",
+      "teams": app.state.teams.to_dict(orient="records"),
+      "remaining_players": app.state.remaining_players.to_dict(orient="records"),
+      "role_have": app.state.role_have,
+  }

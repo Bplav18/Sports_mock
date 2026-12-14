@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuctionIQ – Auction control</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.adm{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface);margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inp{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}
+.pl{display:flex;justify-content:space-between;gap:8px;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.pl:hover,.pl.sel{background:var(--soft)}
+.pl small{color:var(--mute)}
+.tg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.tb{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 4px;font-weight:700;text-align:center}
+.tb small{display:block;color:var(--mute);font-weight:500;font-size:11px}
+.tb.on{background:var(--green);color:var(--pri-ink);border-color:var(--green)}.tb.on small{color:var(--pri-ink)}
+.tb:disabled{opacity:.35;cursor:not-allowed}
+.warn{color:#b7791f;font-size:13px;min-height:18px;margin:6px 0}
+.big{height:48px;width:100%;border:0;border-radius:10px;background:var(--green);color:var(--pri-ink);font-weight:700;font-size:16px}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.stat{font-size:13px;color:var(--mute)}.stat.bad{color:var(--err)}
+@media (max-width:860px){.adm{grid-template-columns:1fr}.tg{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="logo" href="index.html" style="text-decoration:none;color:inherit"><i>&#9650;</i>AuctionIQ</a>
+<span class="cash">Auction control</span>
+<div class="right"><span class="stat" id="status">Connecting…</span></div>
+</div></header>
+<main>
+<h1>Record the auction as it happens</h1>
+<p class="sub" style="color:var(--mute);margin:-8px 0 16px">Every lot you record updates all purses and re-prices every market on the site.</p>
+<div class="adm">
+ <div>
+  <div class="panel">
+   <h2>1. Pick the lot</h2>
+   <div class="row2"><input class="inp" id="search" placeholder="Search remaining players" style="flex:1;min-width:180px"><button class="btn2" style="margin:0" id="next">Next in set order</button></div>
+   <div id="plist" style="margin-top:8px"></div>
+  </div>
+  <div class="panel" id="form"></div>
+ </div>
+ <div>
+  <div class="panel"><h2>Teams</h2><div class="wrap"><table id="teams"></table></div></div>
+  <div class="panel"><h2>Recorded so far</h2><div id="log"></div>
+   <div class="row2" style="margin-top:12px"><button class="btn2" style="margin:0" id="undo">Undo last</button></div></div>
+  <div class="panel"><h2>Admin key</h2><input class="inp" id="key" type="password" placeholder="Only needed if the API was started with ADMIN_KEY" style="width:100%"></div>
+ </div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>

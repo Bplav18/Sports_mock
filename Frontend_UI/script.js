@@ -1,5 +1,5 @@
 // Where your FastAPI server runs (start it with: uvicorn app:app --reload --port 8001)
-const API="http://localhost:8001";
+const API="http://"+(location.hostname||"127.0.0.1")+":8001";
 const FILT={"Batter":"Batter","Bowler":"Bowler","All-Rounder":"Allrounder","Wicketkeeper":"Keeper"};
 const DEMO=[
 {n:"Cameron Green",r:"All-rounder, Australia",f:"Allrounder",v:18400,o:{KKR:72,MI:11,RCB:8,CSK:4}},
@@ -34,7 +34,7 @@ function home(){
  const q=S.q.toLowerCase();
  const l=P.map((p,i)=>[p,i]).filter(([p])=>(S.cat==="All"||p.f===S.cat)&&(p.n+p.r+Object.keys(p.o).join(" ")).toLowerCase().includes(q));
  if(!l.length)return `<div class="empty">No markets match “${S.q.replace(/</g,"&lt;")}”. Try a player name or a team code like CSK.</div>`;
- return `<h1>IPL auction markets</h1><div class="grid">${l.map(([p,i])=>{
+ return `<h1>IPL auction markets</h1>${strip()}<div class="grid">${l.map(([p,i])=>{
  const e=Object.entries(p.o);return `<div class="card" onclick="go('mkt',${i})"><div class="head"><div class="av">${ini(p.n)}</div><div class="ttl">Which team will ${p.n} sign with?</div></div>
  ${e.slice(0,2).map(([t,v])=>`<div class="opt"><span class="nm">${t}</span><span class="p">${v}%</span><button class="y" onclick="event.stopPropagation();go('mkt',${i},'${t}','Yes')">Yes ${v}¢</button><button class="n" onclick="event.stopPropagation();go('mkt',${i},'${t}','No')">No ${100-v}¢</button></div>`).join("")}
  <div class="foot"><span>${foot(p)}</span><span>+${e.length-2} more</span></div></div>`}).join("")}</div>
@@ -68,25 +68,59 @@ function sum(){
  $("sum").innerHTML=`<div><span>Avg price</span><b>${Math.round(pr*100)}¢</b></div><div><span>Shares</span><b>${sh.toFixed(1)}</b></div><div class="win"><span>To win</span><b>${fmt(sh)} pts</b></div><div class="er">${bad}</div><button class="go" ${bad?"disabled":""} onclick="buy()">Buy ${S.side}</button><div class="fine">Each share pays 1 pt if ${S.side==="Yes"?"correct":"the team doesn’t sign them"}.</div>`;
 }
 function buy(){
- const p=P[S.cur],pr=price();if(!(S.amt>0)||S.amt>S.bal)return;
+ const p=P[S.cur],pr=price();if(!(S.amt>0)||S.amt>S.bal||!isFinite(pr)||pr<=0)return;
  S.bal-=S.amt;S.pos.push({player:p.n,team:S.t,side:S.side,shares:S.amt/pr,cost:S.amt});save();toast("Bought "+S.side+" on "+p.n+" to "+S.t);render();
 }
 function port(){
  if(!S.pos.length)return `<h1>Portfolio</h1><div class="empty">No positions yet. Open a market and buy your first Yes or No.<br><button class="btn2" onclick="go('home')">Browse markets</button></div>`;
- const c=S.pos.reduce((a,x)=>a+x.cost,0),w=S.pos.reduce((a,x)=>a+x.shares,0);
- return `<h1>Portfolio</h1><p class="sub" style="color:var(--mute);margin:-8px 0 16px">${fmt(c)} pts invested · up to ${fmt(w)} pts if every pick is right</p>
- <div class="wrap"><table><tr><th>Market</th><th>Position</th><th>Shares</th><th>Cost</th><th>To win</th></tr>${S.pos.map(x=>`<tr><td>${x.player} to ${x.team}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>${x.shares.toFixed(1)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.shares)}</td></tr>`).join("")}</table></div>
+ const c=S.pos.reduce((a,x)=>a+x.cost,0),w=S.pos.filter(x=>!x.done).reduce((a,x)=>a+x.shares,0);
+ return `<h1>Portfolio</h1><p class="sub" style="color:var(--mute);margin:-8px 0 16px">${fmt(c)} pts invested · up to ${fmt(w)} pts still to win on open picks</p>
+ <div class="wrap"><table><tr><th>Market</th><th>Position</th><th>Shares</th><th>Cost</th><th>To win</th><th>Status</th></tr>${S.pos.map(x=>`<tr><td>${x.player} to ${x.team}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>${x.shares.toFixed(1)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.shares)}</td><td>${x.done?(x.won?`<span class="tag Yes">Won +${fmt(x.shares-x.cost)}</span>`:`<span class="tag No">Lost</span>`)+`<div style="color:var(--mute);font-size:12px">${x.result}</div>`:"Open"}</td></tr>`).join("")}</table></div>
  <button class="btn2" onclick="S.bal=1000;S.pos=[];save();render()">Reset to 1,000 pts</button>`;
 }
 async function loadLive(){
  try{
   const r=await fetch(API+"/markets?n_simulations=300");if(!r.ok)throw new Error("HTTP "+r.status);
   const d=await r.json();if(!d.markets||!d.markets.length)throw new Error("no markets returned");
-  P=d.markets.map(m=>({n:m.player_name,r:m.role+(m.is_overseas?", overseas":", Indian"),f:FILT[m.role]||"Batter",
+  const NP=d.markets.map(m=>({n:m.player_name,r:m.role+(m.is_overseas?", overseas":", Indian"),f:FILT[m.role]||"Batter",
    foot:"Base ₹"+(m.base_price_lakhs/100)+" Cr · Est. ₹"+m.avg_price_cr+" Cr",
    o:Object.fromEntries(Object.entries({...m.odds,Unsold:m.unsold}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>[t,Math.min(99,Math.max(1,Math.round(v)))]))}));
-  S.src="live";if(S.view==="mkt")S.view="home";render();
+  const same=S.src==="live"&&JSON.stringify(NP)===JSON.stringify(P);
+  const cur=S.view==="mkt"&&P[S.cur]?P[S.cur].n:null;
+  P=NP;S.src="live";
+  if(S.view==="mkt"){const i=P.findIndex(x=>x.n===cur);if(i<0){S.view="home";toast("That player has just gone under the hammer")}else{S.cur=i;if(!(S.t in P[i].o))S.t=Object.keys(P[i].o)[0]}}
+  if(!same)render();
  }catch(e){console.warn("Using demo odds:",e.message)}
 }
+let R=[];
+function strip(){
+ if(!R.length)return "";
+ return `<div style="display:flex;gap:8px;overflow-x:auto;margin:-6px 0 16px;padding-bottom:4px">${R.slice(-6).reverse().map(r=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap;background:var(--surface)"><b>${r.player_name}</b> ${r.sold?"→ "+r.winning_team+" · ₹"+r.price_cr+" Cr":"went unsold"}</div>`).join("")}</div>`;
+}
+function settle(){
+ let n=0;
+ for(const x of S.pos){
+  if(x.done)continue;
+  const r=R.find(z=>z.player_name===x.player);if(!r)continue;
+  const hit=x.team==="Unsold"?!r.sold:(r.sold&&r.winning_team===x.team);
+  const won=x.side==="Yes"?hit:!hit;
+  x.done=true;x.won=won;x.result=r.sold?"Sold to "+r.winning_team+" for ₹"+r.price_cr+" Cr":"Unsold";
+  if(won&&isFinite(x.shares))S.bal+=x.shares;
+  n++;
+ }
+ if(n){save();toast(n+" position"+(n>1?"s":"")+" settled")}
+ return n;
+}
+async function loadResults(){
+ try{
+  const r=await fetch(API+"/results");if(!r.ok)return false;
+  const d=await r.json();
+  const changed=JSON.stringify(d.results)!==JSON.stringify(R);
+  R=d.results;
+  return settle()>0||changed;
+ }catch(e){return false}
+}
+async function refresh(){const c=await loadResults();await loadLive();if(c)render()}
 render();
-loadLive();
+refresh();
+setInterval(refresh,15000);
