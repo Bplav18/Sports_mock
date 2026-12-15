@@ -222,6 +222,11 @@ def get_markets(n_simulations: int = 300):
       int(pd.util.hash_pandas_object(teams, index=False).sum()),
       int(app.state.role_have.to_numpy().sum()),
       tuple(app.state.role_have.to_numpy().ravel().tolist()),
+      # editing your override files re-runs the odds
+      tuple(
+          os.path.getmtime(f) if os.path.exists(f) else 0
+          for f in ("data/value_overrides.csv", "data/team_interest.csv")
+      ),
   )
   cache = getattr(app.state, "markets_cache", None)
   if cache and cache["key"] == key:
@@ -303,9 +308,4 @@ def reset_state():
   app.state.teams = get_initial_teams_2027()
   app.state.remaining_players = app.state.all_players.copy()
   app.state.role_have = role_have_from_squads()
-  return {
-      "status": "reset",
-      "teams": app.state.teams.to_dict(orient="records"),
-      "remaining_players": app.state.remaining_players.to_dict(orient="records"),
-      "role_have": app.state.role_have,
-  }
+  return {"status": "reset", "teams": app.state.teams.to_dict(orient="records")}
