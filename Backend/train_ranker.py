@@ -28,9 +28,9 @@ def get_initial_teams_2027() -> pd.DataFrame:
   return pd.DataFrame([
       {
           "team_id": "LSG",
-          "purse_remaining_cr": 47.45,
-          "open_slots": 7,
-          "overseas_slots_left": 3,
+          "purse_remaining_cr": 50.85,
+          "open_slots": 8,
+          "overseas_slots_left": 4,
       },
       {
           "team_id": "KKR",
@@ -52,7 +52,7 @@ def get_initial_teams_2027() -> pd.DataFrame:
       },
       {
           "team_id": "MI",
-          "purse_remaining_cr": 32.60,
+          "purse_remaining_cr": 30.25,
           "open_slots": 9,
           "overseas_slots_left": 2,
       },
@@ -70,9 +70,9 @@ def get_initial_teams_2027() -> pd.DataFrame:
       },
       {
           "team_id": "PBKS",
-          "purse_remaining_cr": 18.60,
-          "open_slots": 6,
-          "overseas_slots_left": 2,
+          "purse_remaining_cr": 24.60,
+          "open_slots": 7,
+          "overseas_slots_left": 3,
       },
       {
           "team_id": "RCB",
@@ -82,7 +82,7 @@ def get_initial_teams_2027() -> pd.DataFrame:
       },
       {
           "team_id": "GT",
-          "purse_remaining_cr": 8.75,
+          "purse_remaining_cr": 9.05,
           "open_slots": 3,
           "overseas_slots_left": 2,
       },

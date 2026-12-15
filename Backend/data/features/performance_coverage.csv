@@ -1,9 +1,7 @@
 player_name,cricsheet_id,identity_status,competitions_with_data,competitions
-Bevon Jacobs,,unmatched,0,
-Daryl Mitchell,eade4650,exact_unique,3,ipl;psl;t20i
-Jake Fraser-McGurk,9b6e1b3f,exact_unique,4,bbl;ilt20;ipl;t20i
+Mayank Agarwal,00ea847a,exact_unique,2,ipl;smat
+Devon Conway,df5a6881,exact_unique,4,ipl;psl;sa20;t20i
 Karun Nair,944533a5,exact_unique,2,ipl;smat
-Pathum Nissanka,8ee36b18,exact_unique,3,ilt20;ipl;t20i
 Shimron Hetmyer,48a1d7b7,verified,5,cpl;ilt20;ipl;psl;t20i
 Sineth Jayawardena,e4bf3570,exact_unique,1,t20i
 Ben Stokes,e087956b,exact_unique,3,bbl;ipl;t20i
@@ -13,11 +11,11 @@ Duan Jansen,8dc152d1,exact_unique,4,cpl;ipl;sa20;t20i
 Nathan Smith,3147131e,exact_unique,0,
 Rachin Ravindra,ba5e1069,exact_unique,2,ipl;t20i
 Shamar Springer,,unmatched,0,
-Wanindu Hasaranga,a97c8ec2,exact_unique,4,cpl;ilt20;ipl;t20i
+Rahmanullah Gurbaz,0bacade8,exact_unique,5,cpl;ilt20;ipl;psl;sa20
 Connor Esterhuizen,ef9acbcc,exact_unique,3,ilt20;sa20;t20i
-Kusal Mendis,5d1e7582,exact_unique,5,ilt20;ipl;psl;sa20;t20i
 Rahul Tripathi,,unmatched,0,
 Shai Hope,1fc6ef83,exact_unique,7,bbl;cpl;ilt20;ipl;psl;sa20;t20i
+Sam Harper,a756e61a,exact_unique,3,bbl;psl;t20i
 Akash Deep,0a67aec0,exact_unique,2,ipl;smat
 Anrich Nortje,acdc62f5,exact_unique,4,cpl;ipl;sa20;t20i
 Avesh Khan,eef2536f,exact_unique,3,ipl;smat;t20i
@@ -73,7 +71,6 @@ Shivam Shukla,4de4c0e9,exact_unique,1,smat
 Dan Lawrence,4b685e2d,exact_unique,3,bbl;ilt20;sa20
 James Coles,,unmatched,0,
 Keemo Paul,75224f22,exact_unique,6,bbl;cpl;ilt20;ipl;sa20;t20i
-Michael Bracewell,,unmatched,0,
 Nikhil Chaudhary,1f84183a,exact_unique,4,bbl;cpl;smat;t20i
 Tom Curran,e86754b2,exact_unique,6,bbl;cpl;ilt20;ipl;psl;t20i
 Wiaan Mulder,c96f6ac5,exact_unique,3,ipl;sa20;t20i
@@ -127,7 +124,6 @@ Rohan Bhutra,,unmatched,0,
 Vignesh Puthur,,unmatched,0,
 Vishal Nishad,,unmatched,0,
 Daniel Sams,caf69bf7,exact_unique,6,bbl;cpl;ilt20;ipl;psl;t20i
-David Wiese,aa8d28ae,exact_unique,6,cpl;ilt20;ipl;psl;sa20;t20i
 Matthew Forde,,unmatched,0,
 Mohammad Nabi,62af8546,exact_unique,5,bbl;cpl;ilt20;ipl;psl
 Nqobani Mokoena,201facae,exact_unique,2,sa20;t20i
@@ -185,6 +181,8 @@ Dunith Wellalage,,unmatched,0,
 Eathan Bosch,28d6c44d,exact_unique,3,cpl;sa20;t20i
 Jason Smith,91cd48e0,exact_unique,2,sa20;t20i
 Zak Foulkes,,unmatched,0,
+George Linde,e5437608,exact_unique,6,cpl;ilt20;ipl;psl;sa20;t20i
+Wanindu Hasaranga,a97c8ec2,exact_unique,4,cpl;ilt20;ipl;t20i
 Billy Stanlake,6834d1f2,exact_unique,3,bbl;ipl;t20i
 Dushmantha Chameera,327b58d3,exact_unique,3,ilt20;ipl;t20i
 Kwena Maphaka,107c26fb,exact_unique,3,ipl;sa20;t20i
@@ -219,6 +217,9 @@ Jayden Seales,ded9ff1e,exact_unique,2,cpl;t20i
 Matthew Potts,,unmatched,0,
 Reece Topley,,unmatched,0,
 Richard Gleeson,402f8494,exact_unique,6,bbl;ilt20;ipl;psl;sa20;t20i
+Hasan Mahmud,80ad39ac,exact_unique,1,t20i
+Nahid Rana,5318ee68,exact_unique,2,psl;t20i
+Taskin Ahmed,ef18b66e,exact_unique,2,ilt20;t20i
 Anirudh Singh,7bb62642,exact_unique,1,ipl
 Anmol Sharma,,unmatched,0,
 Matthew de Villiers,,unmatched,0,
@@ -243,6 +244,9 @@ S Sooraj Varma,,unmatched,0,
 Shubham Khajuria,d8a90827,exact_unique,1,smat
 Sumeir Zaveri,,unmatched,0,
 Yash Bhatia,,unmatched,0,
+Swastik Chhikara,,unmatched,0,
+Abhinav Tejrana,,unmatched,0,
+Joshua Brown,,unmatched,0,
 Aman Khan,378daa89,exact_unique,2,ipl;smat
 Atit Sheth,,unmatched,0,
 Chiragvir Dhindsa,,unmatched,0,
@@ -257,6 +261,7 @@ Harsh Tanna,,unmatched,0,
 Irfan Umair,,unmatched,0,
 Sayed Irfan Aftab,,unmatched,0,
 Sunil Kumar,,unmatched,0,
+Navdeep Saini,21d4e29b,exact_unique,3,ipl;smat;t20i
 Divyansh Joshi,,unmatched,0,
 Kartik Siddhu,,unmatched,0,
 R Rajkumar,bf944ed9,exact_unique,1,smat
@@ -281,3 +286,12 @@ Pavan Shankar,,unmatched,0,
 Rohan Rana,,unmatched,0,
 Siddhant Bansal,,unmatched,0,
 Sumit Sharma,,unmatched,0,
+Utkarsh Singh,b2a55ac1,exact_unique,1,smat
+Ajay Kookana,,unmatched,0,
+Shamim Hossain,711249d1,exact_unique,1,t20i
+Jordan Hermann,e87aeca2,exact_unique,2,sa20;t20i
+Tim Robinson,b143c87d,exact_unique,0,
+Bevon Jacobs,,unmatched,0,
+Daryl Mitchell,eade4650,exact_unique,3,ipl;psl;t20i
+Pathum Nissanka,8ee36b18,exact_unique,3,ilt20;ipl;t20i
+Pavan Rathnayake,,unmatched,0,

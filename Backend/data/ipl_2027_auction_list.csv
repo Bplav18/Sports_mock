@@ -1,9 +1,7 @@
 list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,specialism,bat_hand,bowl_style,test_caps,odi_caps,t20_caps,ipl_caps,prev_team,ipl_2026_matches,cua,base_price_lakhs
-1,1,BA1,Bevon Jacobs,Bevon,Jacobs,New Zealand,,06/05/2002,24,BATTER,RHB,RIGHT ARM Medium Fast,,,16,0,,,Capped,200
-2,1,BA1,Daryl Mitchell,Daryl,Mitchell,New Zealand,,20/05/1991,35,BATTER,RHB,RIGHT ARM Medium Fast,41,65,109,15,,,Capped,200
-3,1,BA1,Jake Fraser-McGurk,Jake,Fraser-McGurk,Australia,,11/04/2002,24,BATTER,RHB,,,7,12,15,,,Capped,200
+283,1,BA1,Mayank Agarwal,Mayank,Agarwal,India,KSCA,16/02/1991,36,BATTER,RHB,RIGHT ARM Off Spin,21,5,,131,,,Capped,75
+294,1,BA1,Devon Conway,Devon,Conway,New Zealand,,08/07/1991,35,BATTER,LHB,,37,43,69,29,,,Capped,200
 4,1,BA1,Karun Nair,Karun,Nair,India,KSCA,06/12/1991,35,BATTER,RHB,RIGHT ARM Off Spin,10,2,,86,DC,2,Capped,75
-5,1,BA1,Pathum Nissanka,Pathum,Nissanka,Sri Lanka,,18/05/1998,28,BATTER,RHB,,19,82,97,10,DC,10,Capped,75
 6,1,BA1,Shimron Hetmyer,Shimron,Hetmyer,West Indies,,26/12/1996,30,BATTER,LHB,,16,59,90,94,RR,8,Capped,200
 7,1,BA1,Sineth Jayawardena,Sineth,Jayawardena,Sri Lanka,,25/12/2004,22,BATTER,LHB,RIGHT ARM Off Spin,,,4,,,,Capped,75
 8,2,AL1,Ben Stokes,Ben,Stokes,England,,04/06/1991,35,ALL-ROUNDER,LHB,RIGHT ARM Medium Fast,122,114,43,45,,,Capped,200
@@ -13,11 +11,11 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 12,2,AL1,Nathan Smith,Nathan,Smith,New Zealand,,15/07/1998,28,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,10,24,6,,,,Capped,100
 13,2,AL1,Rachin Ravindra,Rachin,Ravindra,New Zealand,,18/11/1999,27,ALL-ROUNDER,LHB,LEFT ARM Slow Orthodox,26,39,52,18,KKR,0,Capped,200
 14,2,AL1,Shamar Springer,Shamar,Springer,West Indies,,26/11/1997,29,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,,3,12,,,,Capped,75
-15,2,AL1,Wanindu Hasaranga,Wanindu,Hasaranga,Sri Lanka,,29/07/1997,29,ALL-ROUNDER,RHB,RIGHT ARM Leg Spin,4,71,101,37,LSG,0,Capped,200
+297,3,WK1,Rahmanullah Gurbaz,Rahmanullah,Gurbaz,Afghanistan,,28/11/2001,25,WICKETKEEPER,RHB,,3,62,92,19,,,Capped,200
 16,3,WK1,Connor Esterhuizen,Connor,Esterhuizen,South Africa,,31/05/2001,25,WICKETKEEPER,RHB,,,3,10,0,GT,0,Capped,75
-17,3,WK1,Kusal Mendis,Kusal,Mendis,Sri Lanka,,02/02/1995,32,WICKETKEEPER,RHB,,77,164,112,1,,,Capped,100
 18,3,WK1,Rahul Tripathi,Rahul,Tripathi,India,MACA,02/03/1991,36,WICKETKEEPER,RHB,,,,5,102,KKR,0,Capped,75
 19,3,WK1,Shai Hope,Shai,Hope,West Indies,,10/11/1993,33,WICKETKEEPER,RHB,,49,158,75,9,,,Capped,200
+298,3,WK1,Sam Harper,Sam,Harper,Australia,,10/12/1996,30,WICKETKEEPER,RHB,,,,1,,,,Capped,75
 20,4,FA1,Akash Deep,Akash,Deep,India,CAB,15/12/1996,30,BOWLER,RHB,RIGHT ARM Fast,12,,,14,KKR,0,Capped,100
 21,4,FA1,Anrich Nortje,Anrich,Nortje,South Africa,,16/11/1993,33,BOWLER,RHB,RIGHT ARM Fast,22,22,47,49,LSG,1,Capped,200
 22,4,FA1,Avesh Khan,Avesh,Khan,India,MPCA,13/12/1996,30,BOWLER,RHB,RIGHT ARM Fast,,8,25,83,LSG,7,Capped,200
@@ -73,7 +71,6 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 72,11,AL2,Dan Lawrence,Dan,Lawrence,England,,12/07/1997,29,ALL-ROUNDER,RHB,RIGHT ARM Off Spin,17,,,,,,Capped,200
 73,11,AL2,James Coles,James,Coles,England,,02/04/2004,22,ALL-ROUNDER,RHB,LEFT ARM Slow Orthodox,,,4,,,,Capped,75
 74,11,AL2,Keemo Paul,Keemo,Paul,West Indies,,21/02/1998,29,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,3,33,26,8,,,Capped,150
-75,11,AL2,Michael Bracewell,Michael,Bracewell,New Zealand,,14/02/1991,36,ALL-ROUNDER,LHB,RIGHT ARM Off Spin,10,50,52,5,,,Capped,200
 76,11,AL2,Nikhil Chaudhary,Nikhil,Chaudhary,Australia,,04/05/1996,30,ALL-ROUNDER,RHB,RIGHT ARM Leg Spin,,,8,,,,Capped,100
 77,11,AL2,Tom Curran,Tom,Curran,England,,12/03/1995,32,ALL-ROUNDER,RHB,RIGHT ARM Fast,2,28,30,13,,,Capped,200
 78,11,AL2,Wiaan Mulder,Wiaan,Mulder,South Africa,,19/02/1998,29,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,29,30,15,1,,,Capped,200
@@ -127,7 +124,6 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 126,17,USP2,Vignesh Puthur,Vignesh,Puthur,India,KCA,02/03/2001,26,BOWLER,RHB,LEFT ARM Unorthodox,,,,5,RR,0,Uncapped,30
 127,17,USP2,Vishal Nishad,Vishal,Nishad,India,UPCA,01/04/2005,22,BOWLER,RHB,RIGHT ARM Leg Spin,,,,0,PBKS,0,Uncapped,30
 128,18,AL3,Daniel Sams,Daniel,Sams,Australia,,27/10/1992,34,ALL-ROUNDER,RHB,LEFT ARM Fast,,,10,17,,,Capped,150
-129,18,AL3,David Wiese,David,Wiese,South Africa,,18/05/1985,41,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,15,54,19,,,Capped,150
 130,18,AL3,Matthew Forde,Matthew,Forde,West Indies,,29/04/2002,24,ALL-ROUNDER,RHB,RIGHT ARM Fast,,22,29,,,,Capped,125
 131,18,AL3,Mohammad Nabi,Mohammad,Nabi,Afghanistan,,01/01/1985,42,ALL-ROUNDER,RHB,RIGHT ARM Off Spin,3,181,155,24,,,Capped,100
 132,18,AL3,Nqobani Mokoena,Nqobani,Mokoena,South Africa,,05/05/2006,20,ALL-ROUNDER,RHB,RIGHT ARM Fast,,3,6,,,,Capped,75
@@ -185,6 +181,8 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 184,25,AL4,Eathan Bosch,Eathan,Bosch,South Africa,,27/04/1998,28,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,,3,4,,,,Capped,75
 185,25,AL4,Jason Smith,Jason,Smith,South Africa,,11/10/1994,32,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,6,11,,,,Capped,75
 186,25,AL4,Zak Foulkes,Zak,Foulkes,New Zealand,,05/06/2002,24,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,6,9,22,0,CSK,0,Capped,100
+285,25,AL4,George Linde,George,Linde,South Africa,,04/12/1991,35,ALL-ROUNDER,LHB,LEFT ARM Slow Orthodox,3,4,37,3,,,Capped,125
+15,25,AL4,Wanindu Hasaranga,Wanindu,Hasaranga,Sri Lanka,,29/07/1997,29,ALL-ROUNDER,RHB,RIGHT ARM Leg Spin,4,71,101,37,LSG,0,Capped,200
 187,26,FA4,Billy Stanlake,Billy,Stanlake,Australia,,04/11/1994,32,BOWLER,LHB,RIGHT ARM Fast,,9,20,6,,,Capped,125
 188,26,FA4,Dushmantha Chameera,Dushmantha,Chameera,Sri Lanka,,11/01/1992,35,BOWLER,RHB,RIGHT ARM Fast,12,61,83,20,DC,1,Capped,100
 189,26,FA4,Kwena Maphaka,Kwena,Maphaka,South Africa,,08/04/2006,20,BOWLER,LHB,LEFT ARM Fast,2,5,22,4,RR,0,Capped,75
@@ -219,6 +217,9 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 218,30,FA5,Matthew Potts,Matthew,Potts,England,,29/10/1998,28,BOWLER,RHB,RIGHT ARM Fast Medium,11,11,1,,,,Capped,75
 219,30,FA5,Reece Topley,Reece,Topley,England,,21/02/1994,33,BOWLER,RHB,LEFT ARM Fast,,30,35,6,,,Capped,75
 220,30,FA5,Richard Gleeson,Richard,Gleeson,England,,02/12/1987,39,BOWLER,RHB,RIGHT ARM Fast,,,6,3,RCB,0,Capped,150
+286,30,FA5,Hasan Mahmud,Hasan,Mahmud,Bangladesh,,12/02/1997,30,BOWLER,RHB,RIGHT ARM Fast Medium,20,26,26,,,,Capped,75
+287,30,FA5,Nahid Rana,Nahid,Rana,Bangladesh,,25/10/2002,24,BOWLER,RHB,RIGHT ARM Fast,12,15,5,,,,Capped,200
+288,30,FA5,Taskin Ahmed,Taskin,Ahmed,Bangladesh,,03/04/1995,31,BOWLER,LHB,RIGHT ARM Fast Medium,23,96,90,,,,Capped,75
 221,31,UBA5,Anirudh Singh,Anirudh,Singh,India,RCA,15/10/2002,24,BATTER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
 222,31,UBA5,Anmol Sharma,Anmol,Sharma,India,DDCA,10/12/2000,26,BATTER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
 223,31,UBA5,Matthew de Villiers,Matthew,de Villiers,South Africa,,21/11/2000,26,BATTER,RHB,,,,,,,,Uncapped,30
@@ -243,6 +244,9 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 242,34,UBA6,Shubham Khajuria,Shubham,Khajuria,India,JKCA,13/09/1995,31,BATTER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
 243,34,UBA6,Sumeir Zaveri,Sumeir,Zaveri,India,MCA,09/11/2002,24,BATTER,RHB,RIGHT ARM Medium Fast,,,,,,,Uncapped,30
 244,34,UBA6,Yash Bhatia,Yash,Bhatia,India,DDCA,09/01/2005,22,BATTER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
+289,34,UBA6,Swastik Chhikara,Swastik,Chhikara,India,UPCA,03/04/2005,21,BATTER,RHB,RIGHT ARM Off Spin,,,,0,,,Uncapped,30
+291,34,UBA6,Abhinav Tejrana,Abhinav,Tejrana,India,GCA,17/12/2000,26,BATTER,LHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
+299,34,UBA6,Joshua Brown,Joshua,Brown,Australia,,26/12/1993,33,BATTER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,40
 245,35,UAL6,Aman Khan,Aman,Khan,India,CAP,23/11/1996,30,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,,,12,CSK,0,Uncapped,30
 246,35,UAL6,Atit Sheth,Atit,Sheth,India,BCA,03/02/1996,31,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,,,,,,Uncapped,30
 247,35,UAL6,Chiragvir Dhindsa,Chiragvir,Dhindsa,India,UTCA,30/01/2001,26,ALL-ROUNDER,RHB,RIGHT ARM Off Spin,,,,,,,Uncapped,30
@@ -257,6 +261,7 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 256,36,UFA6,Irfan Umair,Irfan,Umair,India,MCA,27/07/1996,30,BOWLER,LHB,LEFT ARM Medium Fast,,,,,,,Uncapped,30
 257,36,UFA6,Sayed Irfan Aftab,Sayed Irfan,Aftab,India,CAB,20/11/2003,23,BOWLER,RHB,RIGHT ARM Fast,,,,,,,Uncapped,30
 258,36,UFA6,Sunil Kumar,Sunil,Kumar,India,JKCA,11/03/1997,30,BOWLER,RHB,LEFT ARM Medium Fast,,,,,,,Uncapped,30
+292,36,UFA6,Navdeep Saini,Navdeep,Saini,India,DDCA,23/11/1992,34,BOWLER,RHB,RIGHT ARM Fast,,,,34,KKR,2,Uncapped,50
 259,37,UAL7,Divyansh Joshi,Divyansh,Joshi,India,UPCA,24/09/2001,25,ALL-ROUNDER,RHB,RIGHT ARM Fast Medium,,,,,,,Uncapped,30
 260,37,UAL7,Kartik Siddhu,Kartik,Siddhu,India,UPCA,24/09/2005,21,ALL-ROUNDER,RHB,RIGHT ARM Leg Spin,,,,,,,Uncapped,30
 261,37,UAL7,R Rajkumar,R,Rajkumar,India,TNCA,21/09/1993,33,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,,,,,,Uncapped,30
@@ -281,3 +286,12 @@ list_no,set_no,set_code,player_name,first,surname,country,state_assoc,dob,age,sp
 280,39,UAL9,Rohan Rana,Rohan,Rana,India,DDCA,12/01/2002,25,ALL-ROUNDER,RHB,RIGHT ARM Medium Fast,,,,,,,Uncapped,30
 281,39,UAL9,Siddhant Bansal,Siddhant,Bansal,India,DDCA,15/03/1999,28,ALL-ROUNDER,RHB,LEFT ARM Unorthodox,,,,,,,Uncapped,30
 282,39,UAL9,Sumit Sharma,Sumit,Sharma,India,PCA,09/07/2000,26,ALL-ROUNDER,RHB,RIGHT ARM Fast,,,,,,,Uncapped,30
+290,39,UAL9,Utkarsh Singh,Utkarsh,Singh,India,JSCA,07/05/1998,28,ALL-ROUNDER,LHB,RIGHT ARM Off Spin,,,,0,,,Uncapped,30
+293,39,UAL9,Ajay Kookana,Ajay,Kookana,India,RCA,27/06/1993,33,ALL-ROUNDER,LHB,LEFT ARM Slow Orthodox,,,,,,,Uncapped,30
+284,40,BA2,Shamim Hossain,Shamim,Hossain,Bangladesh,,02/09/2000,26,BATTER,LHB,RIGHT ARM Off Spin,,7,52,,,,Capped,75
+295,40,BA2,Jordan Hermann,Jordan,Hermann,South Africa,,04/12/2001,25,BATTER,LHB,RIGHT ARM Off Spin,,3,6,,,,Capped,75
+296,40,BA2,Tim Robinson,Tim,Robinson,New Zealand,,28/04/2002,24,BATTER,RHB,,,3,31,,,,Capped,75
+1,40,BA2,Bevon Jacobs,Bevon,Jacobs,New Zealand,,06/05/2002,24,BATTER,RHB,RIGHT ARM Medium Fast,,,16,0,,,Capped,200
+2,40,BA2,Daryl Mitchell,Daryl,Mitchell,New Zealand,,20/05/1991,35,BATTER,RHB,RIGHT ARM Medium Fast,41,65,109,15,,,Capped,200
+5,40,BA2,Pathum Nissanka,Pathum,Nissanka,Sri Lanka,,18/05/1998,28,BATTER,RHB,,19,82,97,10,DC,10,Capped,75
+300,40,BA2,Pavan Rathnayake,Pavan,Rathnayake,Sri Lanka,,24/08/2002,24,BATTER,RHB,,,14,15,,,,Capped,75
