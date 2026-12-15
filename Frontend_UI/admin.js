@@ -1,4 +1,7 @@
-const API="http://"+(location.hostname||"127.0.0.1")+":8001";
+const API = ["localhost", "127.0.0.1"].includes(location.hostname)
+    ? "http://127.0.0.1:8001"
+    : "/api";
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let teams=[],players=[],results=[],sel=null,outcome="sold",team=null,price=0,connected=false;

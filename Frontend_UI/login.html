@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuctionIQ – Log in</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.wrapc{max-width:400px;margin:40px auto}
+.box{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--surface)}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs2 button{border:0;background:none;padding:9px;border-radius:8px;font-weight:600;color:var(--mute)}
+.tabs2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.f{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+.t{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}
+.t:focus{outline:2px solid var(--green);outline-offset:0}
+.hint{color:var(--mute);font-size:12px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:14px}
+.err2{color:var(--err);font-size:13px;min-height:18px;margin:10px 0 0}
+.sub2{color:var(--mute);margin:0 0 18px}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="logo" href="index.html" style="text-decoration:none;color:inherit"><i>&#9650;</i>AuctionIQ</a>
+<div class="right"><a class="link" href="index.html" style="text-decoration:none">Back to markets</a></div>
+</div></header>
+<main>
+<div class="wrapc">
+ <div class="box" id="already" style="display:none">
+  <h1 style="font-size:20px;margin:0 0 6px">You’re logged in</h1>
+  <p class="sub2" id="who"></p>
+  <button class="go" onclick="location.href='index.html'">Continue to the markets</button>
+  <button class="btn2" style="width:100%" id="out">Log out</button>
+ </div>
+ <div class="box" id="formbox">
+  <div class="tabs2" role="tablist"><button id="tl" class="on" type="button">Log in</button><button id="ts" type="button">Create account</button></div>
+  <p class="sub2" id="lead">Welcome back. Pick up where you left off.</p>
+  <form id="f" novalidate>
+   <label class="f" for="user">Username</label>
+   <input class="t" id="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+   <label class="f" for="pw">Password</label>
+   <input class="t" id="pw" type="password" autocomplete="current-password" maxlength="128">
+   <div class="hint" id="pwhint" style="display:none">At least 8 characters.</div>
+   <label class="chk"><input type="checkbox" id="show"> Show password</label>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="rem" checked> Remember me on this device</label>
+   <div class="err2" id="err" role="alert"></div>
+   <button class="go" id="go" type="submit">Log in</button>
+  </form>
+ </div>
+</div>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>

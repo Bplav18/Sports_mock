@@ -15,16 +15,14 @@ const DEMO=[
 let P=DEMO;
 const CATS=[["All","All"],["Batter","Batters"],["Bowler","Bowlers"],["Allrounder","All-rounders"],["Keeper","Keepers"]];
 const COL=["#28cc95","#4a7dff","#e8a33d","#a06bff"];
-let S={bal:1000,pos:[],src:"demo",view:"home",cat:"All",q:"",cur:null,t:null,side:"Yes",amt:100};
-try{const x=JSON.parse(localStorage.getItem("aiq2")||"null");if(x&&typeof x.bal==="number"){S.bal=x.bal;S.pos=x.pos||[]}}catch(e){}
-const save=()=>{try{localStorage.setItem("aiq2",JSON.stringify({bal:S.bal,pos:S.pos}))}catch(e){}};
+let S={bal:0,pos:[],user:null,src:"demo",view:"home",cat:"All",q:"",cur:null,t:null,side:"Yes",amt:100};
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString("en-US"),ini=n=>n.split(" ").map(w=>w[0]).join("");
 const foot=p=>p.foot||fmt(p.v)+" pts vol";
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2000)}
 function go(v,i,t,side){S.view=v;if(v==="mkt"){S.cur=i;S.t=t||Object.keys(P[i].o)[0];S.side=side||"Yes"}window.scrollTo(0,0);render()}
 $("q").addEventListener("input",e=>{S.q=e.target.value;if(S.view!=="home")S.view="home";render()});
 function render(){
- $("cash").textContent=fmt(S.bal)+" pts";$("lp").classList.toggle("on",S.view==="port");
+ $("cash").innerHTML=S.user?`<b>${S.user}</b> · ${fmt(S.bal)} pts <button class="link" style="margin-left:6px" onclick="logout()">Log out</button>`:`<button class="link" onclick="location.href='login.html'">Log in</button>`;$("lp").classList.toggle("on",S.view==="port");
  $("cats").style.display=S.view==="home"?"flex":"none";
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${S.cat===k?"on":""}" onclick="S.cat='${k}';render()">${l}</button>`).join("");
  $("main").innerHTML=S.view==="home"?home():S.view==="mkt"?market():port();
@@ -64,19 +62,25 @@ function market(){
 }
 function price(){const y=P[S.cur].o[S.t];return(S.side==="Yes"?y:100-y)/100}
 function sum(){
- const pr=price(),sh=S.amt>0?S.amt/pr:0,bad=!(S.amt>0)?"Enter an amount above 0.":S.amt>S.bal?"You only have "+fmt(S.bal)+" pts.":"";
- $("sum").innerHTML=`<div><span>Avg price</span><b>${Math.round(pr*100)}¢</b></div><div><span>Shares</span><b>${sh.toFixed(1)}</b></div><div class="win"><span>To win</span><b>${fmt(sh)} pts</b></div><div class="er">${bad}</div><button class="go" ${bad?"disabled":""} onclick="buy()">Buy ${S.side}</button><div class="fine">Each share pays 1 pt if ${S.side==="Yes"?"correct":"the team doesn’t sign them"}.</div>`;
+ const pr=price(),sh=S.amt>0?S.amt/pr:0,bad=!(S.amt>0)?"Enter an amount above 0.":(S.user&&S.amt>S.bal)?"You only have "+fmt(S.bal)+" pts.":"";
+ $("sum").innerHTML=`<div><span>Avg price</span><b>${Math.round(pr*100)}¢</b></div><div><span>Shares</span><b>${sh.toFixed(1)}</b></div><div class="win"><span>To win</span><b>${fmt(sh)} pts</b></div><div class="er">${bad}</div><button class="go" ${bad?"disabled":""} onclick="buy()">${S.user?"Buy "+S.side:"Log in to trade"}</button><div class="fine">Each share pays 1 pt if ${S.side==="Yes"?"correct":"the team doesn’t sign them"}.</div>`;
 }
-function buy(){
- const p=P[S.cur],pr=price();if(!(S.amt>0)||S.amt>S.bal||!isFinite(pr)||pr<=0)return;
- S.bal-=S.amt;S.pos.push({player:p.n,team:S.t,side:S.side,shares:S.amt/pr,cost:S.amt});save();toast("Bought "+S.side+" on "+p.n+" to "+S.t);render();
+async function buy(){
+ if(!S.user){location.href="login.html";return}
+ const p=P[S.cur];
+ if(!(S.amt>0)||S.amt>S.bal)return;
+ try{
+  const r=await apiAuth("/trade",{player_name:p.n,team:S.t,side:S.side,amount:S.amt});
+  S.bal=r.balance;S.pos=r.positions;
+  toast("Bought "+S.side+" on "+p.n+" to "+S.t+" at "+r.price_cents+"¢");render();
+ }catch(e){toast(e.message)}
 }
 function port(){
+ if(!S.user)return `<h1>Portfolio</h1><div class="empty">Log in to see your portfolio and trade with your 1,000 points.<br><button class="btn2" onclick="location.href='login.html'">Log in or create an account</button></div>`;
  if(!S.pos.length)return `<h1>Portfolio</h1><div class="empty">No positions yet. Open a market and buy your first Yes or No.<br><button class="btn2" onclick="go('home')">Browse markets</button></div>`;
  const c=S.pos.reduce((a,x)=>a+x.cost,0),w=S.pos.filter(x=>!x.done).reduce((a,x)=>a+x.shares,0);
  return `<h1>Portfolio</h1><p class="sub" style="color:var(--mute);margin:-8px 0 16px">${fmt(c)} pts invested · up to ${fmt(w)} pts still to win on open picks</p>
- <div class="wrap"><table><tr><th>Market</th><th>Position</th><th>Shares</th><th>Cost</th><th>To win</th><th>Status</th></tr>${S.pos.map(x=>`<tr><td>${x.player} to ${x.team}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>${x.shares.toFixed(1)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.shares)}</td><td>${x.done?(x.won?`<span class="tag Yes">Won +${fmt(x.shares-x.cost)}</span>`:`<span class="tag No">Lost</span>`)+`<div style="color:var(--mute);font-size:12px">${x.result}</div>`:"Open"}</td></tr>`).join("")}</table></div>
- <button class="btn2" onclick="S.bal=1000;S.pos=[];save();render()">Reset to 1,000 pts</button>`;
+ <div class="wrap"><table><tr><th>Market</th><th>Position</th><th>Shares</th><th>Cost</th><th>To win</th><th>Status</th></tr>${S.pos.map(x=>`<tr><td>${x.player} to ${x.team}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>${x.shares.toFixed(1)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.shares)}</td><td>${x.done?(x.won?`<span class="tag Yes">Won +${fmt(x.shares-x.cost)}</span>`:`<span class="tag No">Lost</span>`)+`<div style="color:var(--mute);font-size:12px">${x.result}</div>`:"Open"}</td></tr>`).join("")}</table></div>`;
 }
 async function loadLive(){
  try{
@@ -97,30 +101,37 @@ function strip(){
  if(!R.length)return "";
  return `<div style="display:flex;gap:8px;overflow-x:auto;margin:-6px 0 16px;padding-bottom:4px">${R.slice(-6).reverse().map(r=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap;background:var(--surface)"><b>${r.player_name}</b> ${r.sold?"→ "+r.winning_team+" · ₹"+r.price_cr+" Cr":"went unsold"}</div>`).join("")}</div>`;
 }
-function settle(){
- let n=0;
- for(const x of S.pos){
-  if(x.done)continue;
-  const r=R.find(z=>z.player_name===x.player);if(!r)continue;
-  const hit=x.team==="Unsold"?!r.sold:(r.sold&&r.winning_team===x.team);
-  const won=x.side==="Yes"?hit:!hit;
-  x.done=true;x.won=won;x.result=r.sold?"Sold to "+r.winning_team+" for ₹"+r.price_cr+" Cr":"Unsold";
-  if(won&&isFinite(x.shares))S.bal+=x.shares;
-  n++;
- }
- if(n){save();toast(n+" position"+(n>1?"s":"")+" settled")}
- return n;
-}
 async function loadResults(){
  try{
   const r=await fetch(API+"/results");if(!r.ok)return false;
   const d=await r.json();
   const changed=JSON.stringify(d.results)!==JSON.stringify(R);
   R=d.results;
-  return settle()>0||changed;
+  return changed;
  }catch(e){return false}
 }
-async function refresh(){const c=await loadResults();await loadLive();if(c)render()}
+const tok=()=>{try{return localStorage.getItem("aiq_token")||sessionStorage.getItem("aiq_token")||""}catch(e){return ""}};
+function clearTok(){try{localStorage.removeItem("aiq_token");sessionStorage.removeItem("aiq_token")}catch(e){}}
+async function apiAuth(path,body){
+ const o={headers:{Authorization:"Bearer "+tok()}};
+ if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+ const r=await fetch(API+path,o);
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status===401){clearTok();S.user=null;S.bal=0;S.pos=[]}throw new Error(typeof j.detail==="string"?j.detail:"HTTP "+r.status)}
+ return j;
+}
+async function loadMe(){
+ if(!tok()){const had=S.user!==null;S.user=null;S.bal=0;S.pos=[];return had}
+ try{
+  const j=await apiAuth("/me");
+  const changed=S.user!==j.username||S.bal!==j.balance||JSON.stringify(S.pos)!==JSON.stringify(j.positions);
+  S.user=j.username;S.bal=j.balance;S.pos=j.positions;
+  if(j.settled_now)toast(j.settled_now+" position"+(j.settled_now>1?"s":"")+" settled");
+  return changed;
+ }catch(e){return true}
+}
+async function logout(){try{await apiAuth("/logout",{})}catch(e){}clearTok();S.user=null;S.bal=0;S.pos=[];S.view==="port"?render():render()}
+async function refresh(){const c=await loadResults();const m=await loadMe();await loadLive();if(c||m)render()}
 render();
 refresh();
 setInterval(refresh,15000);
