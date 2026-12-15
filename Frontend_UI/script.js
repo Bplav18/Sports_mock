@@ -1,6 +1,7 @@
 // Where your FastAPI server runs (start it with: uvicorn app:app --reload --port 8001)
-const API="http://"+(location.hostname||"127.0.0.1")+":8001";
-const FILT={"Batter":"Batter","Bowler":"Bowler","All-Rounder":"Allrounder","Wicketkeeper":"Keeper"};
+const API = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:8001"
+  : "/api";const FILT={"Batter":"Batter","Bowler":"Bowler","All-Rounder":"Allrounder","Wicketkeeper":"Keeper"};
 const DEMO=[
 {n:"Cameron Green",r:"All-rounder, Australia",f:"Allrounder",v:18400,o:{KKR:72,MI:11,RCB:8,CSK:4}},
 {n:"Rachin Ravindra",r:"Batting all-rounder, New Zealand",f:"Allrounder",v:15200,o:{CSK:64,RR:14,SRH:9,DC:6}},
