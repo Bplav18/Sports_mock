@@ -2,3 +2,13 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Local environment and runtime data
+.env
+.venv/
+__pycache__/
+Backend/data/users.db*
+Backend/data/auction_events.jsonl
+Backend/app_backup.py
+*.bak
+Backend/retained_candidates.txt

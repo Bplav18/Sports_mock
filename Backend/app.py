@@ -1,15 +1,31 @@
 import json
+import math
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel
-from engine import role_have_from_squads, run_auction_simulations
-from train_ranker import CAT_COLS, FEATURE_COLS, build_candidate_grid, get_initial_teams_2027
+import accounts
+from engine import role_have_from_squads
+from final_auction_engine import prepare_intelligence, simulate
+from engine import player_value
+from performance_scoring import score_players
+from team_intelligence import load_evidence
+from threading import RLock
+from functools import wraps
+
+AUCTION_LOCK = RLock()
+
+def synchronized(fn):
+  @wraps(fn)
+  def wrapped(*args, **kwargs):
+    with AUCTION_LOCK:
+      return fn(*args, **kwargs)
+  return wrapped
+from train_ranker import get_initial_teams_2027
 
 app = FastAPI(title="IPL 2027 Live Auction Predictor API")
 app.add_middleware(
@@ -80,32 +96,20 @@ def apply_lot_result(
 
 
 def compute_predictions(
-    booster: lgb.Booster,
+    booster,
     state_df: pd.DataFrame,
     rem_players_df: pd.DataFrame,
     top_k: int = 5,
 ) -> list[dict]:
   if rem_players_df.empty:
     return []
-  grid = build_candidate_grid(state_df, rem_players_df)
-  raw_scores = booster.predict(grid[FEATURE_COLS + CAT_COLS])
-  grid["live_fit_score"] = np.where(
-      grid["can_bid_overseas"] == 1, raw_scores, -999.0
-  )
-  ranked = (
-      grid.sort_values(["team_id", "live_fit_score"], ascending=[True, False])
-      .groupby("team_id", observed=False)
-      .head(top_k)
-  )
-  return ranked[[
-      "team_id",
-      "player_id",
-      "player_name",
-      "role",
-      "is_overseas",
-      "base_price_lakhs",
-      "live_fit_score",
-  ]].to_dict(orient="records")
+  markets = get_markets()["markets"]
+  rows = []
+  for team in state_df.team_id:
+    ranked = sorted(markets, key=lambda m: m["odds"][team], reverse=True)
+    for m in [m for m in ranked if m["odds"][team] > 0][:top_k]:
+      rows.append({k: m[k] for k in ("player_id", "player_name", "role", "is_overseas", "base_price_lakhs")} | {"team_id": team, "live_fit_score": m["odds"][team] / 100})
+  return rows
 
 
 def read_events() -> list[dict]:
@@ -145,12 +149,21 @@ def rebuild_state() -> None:
 
 @app.on_event("startup")
 def startup() -> None:
-  app.state.booster = lgb.Booster(model_file="ipl_ranker.txt")
+  app.state.booster = None  # Legacy argument retained; final engine supplies rankings.
+  app.state.performance = pd.read_csv(DATA_DIR / "features/multileague_performance.csv")
+  app.state.tactical = pd.read_csv(DATA_DIR / "features/tactical_profiles.csv")
+  app.state.roster = pd.read_csv(DATA_DIR / "features/retained_tactical_profiles.csv")
+  for frame in (app.state.performance, app.state.tactical, app.state.roster):
+    if set(frame.cutoff.astype(str)) != {"2026-12-16"}:
+      raise ValueError("Feature cutoff mismatch")
+  app.state.evidence = [e for e in load_evidence(DATA_DIR / "team_evidence_researched.json") if e["published_at"][:10] < "2026-12-16"]
   app.state.all_players = pd.read_parquet("players_2027.parquet")
   rebuild_state()
+  accounts.init_db()
 
 
 @app.get("/state")
+@synchronized
 def get_state():
   return {
       "teams": app.state.teams.to_dict(orient="records"),
@@ -167,6 +180,7 @@ def get_state():
 
 
 @app.get("/results")
+@synchronized
 def get_results():
   names = app.state.all_players.set_index("player_id")["player_name"]
   return {
@@ -183,7 +197,95 @@ def get_results():
   }
 
 
+class Credentials(BaseModel):
+  username: str
+  password: str
+  remember: bool = False
+
+
+class Trade(BaseModel):
+  player_name: str
+  team: str
+  side: Literal["Yes", "No"]
+  amount: float
+
+
+def bearer(authorization: Optional[str]) -> str:
+  return (authorization or "").removeprefix("Bearer ").strip()
+
+
+def current_user_id(authorization: Optional[str] = Header(default=None)) -> int:
+  uid = accounts.user_id_from_token(bearer(authorization))
+  if uid is None:
+    raise HTTPException(status_code=401, detail="Please log in")
+  return uid
+
+
+def session_reply(user_id: int, remember: bool) -> dict:
+  token, expires = accounts.new_session(user_id, remember)
+  return {"token": token, "expires": expires, **accounts.account(user_id)}
+
+
+@app.post("/signup")
+def signup(c: Credentials):
+  try:
+    uid = accounts.create_user(c.username, c.password)
+  except ValueError as e:
+    raise HTTPException(status_code=400, detail=str(e))
+  return session_reply(uid, c.remember)
+
+
+@app.post("/login")
+def login(c: Credentials):
+  key = c.username.strip().lower()
+  try:
+    accounts.check_rate_limit(key)
+  except ValueError as e:
+    raise HTTPException(status_code=429, detail=str(e))
+  uid = accounts.verify(c.username, c.password)
+  if uid is None:
+    accounts.record_fail(key)
+    raise HTTPException(status_code=401, detail="Wrong username or password.")
+  accounts.clear_fails(key)
+  return session_reply(uid, c.remember)
+
+
+@app.post("/logout")
+def logout(authorization: Optional[str] = Header(default=None)):
+  accounts.delete_session(bearer(authorization))
+  return {"status": "logged out"}
+
+
+@app.get("/me")
+@synchronized
+def me(user_id: int = Depends(current_user_id)):
+  settled = accounts.settle(user_id, get_results()["results"])
+  return {**accounts.account(user_id), "settled_now": settled}
+
+
+@app.post("/trade")
+@synchronized
+def trade(t: Trade, user_id: int = Depends(current_user_id)):
+  if not math.isfinite(t.amount) or t.amount <= 0:
+    raise HTTPException(status_code=400, detail="Amount must be finite and positive")
+  markets = get_markets()["markets"]
+  m = next((x for x in markets if x["player_name"] == t.player_name), None)
+  if m is None:
+    raise HTTPException(status_code=404, detail="That market is closed.")
+  odds = {**m["odds"], "Unsold": m["unsold"]}
+  if t.team not in odds:
+    raise HTTPException(status_code=400, detail="Unknown option for that player.")
+  cents = min(99, max(1, math.floor(odds[t.team] + 0.5)))
+  try:
+    accounts.buy(user_id, t.player_name, t.team, t.side, cents, t.amount)
+  except ValueError as e:
+    raise HTTPException(status_code=400, detail=str(e))
+  paid = cents if t.side == "Yes" else 100 - cents
+  return {**accounts.account(user_id), "price_cents": paid}
+
+
 @app.post("/undo-last", dependencies=[Depends(require_admin)])
+@synchronized
 def undo_last():
   events = read_events()
   if not events:
@@ -197,6 +299,7 @@ def undo_last():
 
 
 @app.get("/predictions")
+@synchronized
 def get_predictions(top_k: int = 5):
   return {
       "teams": app.state.teams.to_dict(orient="records"),
@@ -210,31 +313,31 @@ def get_predictions(top_k: int = 5):
 
 
 @app.get("/markets")
+@synchronized
 def get_markets(n_simulations: int = 300):
   teams, remaining = app.state.teams, app.state.remaining_players
   if remaining.empty:
     return {"markets": []}
 
-  # Re-run only when the auction state changes
-  key = (
-      len(remaining),
-      n_simulations,
-      int(pd.util.hash_pandas_object(teams, index=False).sum()),
-      int(app.state.role_have.to_numpy().sum()),
-      tuple(app.state.role_have.to_numpy().ravel().tolist()),
-      # editing your override files re-runs the odds
-      tuple(
-          os.path.getmtime(f) if os.path.exists(f) else 0
-          for f in ("data/value_overrides.csv", "data/team_interest.csv")
-      ),
-  )
+  if not 1 <= n_simulations <= 500:
+    raise HTTPException(status_code=400, detail="Simulations must be between 1 and 500")
+  events = read_events()
+  key = (json.dumps(events, sort_keys=True), n_simulations)
   cache = getattr(app.state, "markets_cache", None)
   if cache and cache["key"] == key:
     return cache["data"]
-
-  mc = run_auction_simulations(
-      teams, remaining, app.state.role_have, n_simulations=n_simulations
-  )
+  remaining = remaining.reset_index(drop=True)
+  purchases = pd.DataFrame([
+      {"player_id": e["player_id"], "team_id": e["winning_team"]}
+      for e in events if e["sold"]
+  ], columns=["player_id", "team_id"])
+  added = purchases.merge(app.state.all_players[["player_id", "player_name", "role"]], on="player_id").merge(app.state.tactical, on="player_name", how="left")
+  roster = pd.concat([app.state.roster, added], ignore_index=True)
+  intelligence = prepare_intelligence(remaining, teams, app.state.tactical, roster, app.state.evidence)
+  scores = score_players(remaining, app.state.performance)
+  values = np.clip(player_value(remaining) + scores.performance_adjustment.to_numpy(), 0, 1)
+  mc, _ = simulate(teams, remaining, app.state.role_have, values,
+                   simulations=n_simulations, seed=42, intelligence=intelligence)
   meta = remaining.drop_duplicates("player_id").set_index("player_id")
   team_ids = teams["team_id"].tolist()
 
@@ -247,7 +350,7 @@ def get_markets(n_simulations: int = 300):
         "role": str(m["role"]),
         "is_overseas": int(m["is_overseas"]),
         "base_price_lakhs": int(m["base_price_lakhs"]),
-        "avg_price_cr": float(r["avg_price_cr"]),
+        "avg_price_cr": float(r["avg_price_cr"]) if pd.notna(r["avg_price_cr"]) else 0.0,
         "value": float(r["value"]),
         "odds": {t: round(float(r[f"P({t})"]) * 100, 1) for t in team_ids},
         "unsold": round(float(r["P(UNSOLD)"]) * 100, 1),
@@ -261,6 +364,7 @@ def get_markets(n_simulations: int = 300):
 
 
 @app.post("/lot-result", dependencies=[Depends(require_admin)])
+@synchronized
 def post_lot_result(result: LotResult):
   if result.sold and (not result.winning_team or result.price_cr <= 0):
     raise HTTPException(
@@ -275,6 +379,17 @@ def post_lot_result(result: LotResult):
         detail=f"Player {result.player_id} not found or already processed",
     )
 
+  if not math.isfinite(result.price_cr):
+    raise HTTPException(status_code=400, detail="Price must be finite")
+  if result.sold:
+    team = app.state.teams[app.state.teams.team_id == result.winning_team]
+    if team.empty:
+      raise HTTPException(status_code=400, detail="Unknown team")
+    t = team.iloc[0]
+    if (t.open_slots <= 0 or result.price_cr > t.purse_remaining_cr + 1e-9
+        or result.price_cr < float(match.iloc[0].base_price_lakhs) / 100 - 1e-9
+        or (int(match.iloc[0].is_overseas) and t.overseas_slots_left <= 0)):
+      raise HTTPException(status_code=400, detail="Sale violates purse, base price or squad limits")
   app.state.teams = apply_lot_result(
       app.state.teams,
       match.iloc[0],
@@ -302,6 +417,7 @@ def post_lot_result(result: LotResult):
 
 
 @app.post("/reset", dependencies=[Depends(require_admin)])
+@synchronized
 def reset_state():
   if EVENTS_PATH.exists():
     EVENTS_PATH.unlink()

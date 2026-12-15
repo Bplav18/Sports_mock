@@ -1,0 +1,6 @@
+{
+  "engine": "dynamic_final_v1",
+  "simulations": 500,
+  "seed": 42,
+  "state": null
+}
