@@ -13,14 +13,14 @@ const DEMO=[
 {n:"Yuzvendra Chahal",r:"Leg-spinner, India",f:"Bowler",v:9800,o:{PBKS:38,RR:27,CSK:19,MI:9}},
 {n:"Shreyas Iyer",r:"Middle-order batter, India",f:"Batter",v:14600,o:{PBKS:44,KKR:28,DC:14,RCB:8}}
 ];
-let P=DEMO;
+let P=[];
 const CATS=[["All","All"],["Batter","Batters"],["Bowler","Bowlers"],["Allrounder","All-rounders"],["Keeper","Keepers"]];
 const COL=["#28cc95","#4a7dff","#e8a33d","#a06bff"];
-let S={bal:0,pos:[],user:null,src:"demo",view:"home",cat:"All",q:"",cur:null,t:null,side:"Yes",amt:100};
+let S={bal:0,pos:[],user:null,src:"loading",view:"home",cat:"All",q:"",cur:null,t:null,side:"Yes",amt:100,expanded:false};
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString("en-US"),ini=n=>n.split(" ").map(w=>w[0]).join("");
 const foot=p=>p.foot||fmt(p.v)+" pts vol";
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2000)}
-function go(v,i,t,side){S.view=v;if(v==="mkt"){S.cur=i;S.t=t||Object.keys(P[i].o)[0];S.side=side||"Yes"}window.scrollTo(0,0);render()}
+function go(v,i,t,side){S.view=v;if(v==="mkt"){S.expanded=false;S.cur=i;S.t=t||Object.keys(P[i].o)[0];S.side=side||"Yes"}window.scrollTo(0,0);render()}
 $("q").addEventListener("input",e=>{S.q=e.target.value;if(S.view!=="home")S.view="home";render()});
 function render(){
  $("cash").innerHTML=S.user?`<b>${S.user}</b> · ${fmt(S.bal)} pts <button class="link" style="margin-left:6px" onclick="logout()">Log out</button>`:`<button class="link" onclick="location.href='login.html'">Log in</button>`;$("lp").classList.toggle("on",S.view==="port");
@@ -30,6 +30,12 @@ function render(){
  if(S.view==="mkt")sum();
 }
 function home(){
+ if(S.src==="loading")return `<div class="empty">
+ Loading auction predictions. Please wait...
+ </div>`;
+ if(S.src==="error")return `<div class="empty">
+ Unable to load predictions. Retrying shortly...
+ </div>`;
  const q=S.q.toLowerCase();
  const l=P.map((p,i)=>[p,i]).filter(([p])=>(S.cat==="All"||p.f===S.cat)&&(p.n+p.r+Object.keys(p.o).join(" ")).toLowerCase().includes(q));
  if(!l.length)return `<div class="empty">No markets match “${S.q.replace(/</g,"&lt;")}”. Try a player name or a team code like CSK.</div>`;
@@ -42,7 +48,7 @@ function home(){
 function hist(seed,end){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
  const a=[];let v=Math.max(3,Math.min(90,end+(r()-.5)*30));for(let i=0;i<40;i++){v+=(end-v)*.09+(r()-.5)*5;a.push(Math.max(1,Math.min(97,v)))}a[39]=end;return a}
 function chart(p){
- const e=Object.entries(p.o),W=640,H=240,L=8,R=40,T=10,B=10,mx=Math.min(100,Math.ceil(Math.max(...e.map(x=>x[1]))/20)*20+20);
+ const e=Object.entries(p.o).slice(0,4),W=640,H=240,L=8,R=40,T=10,B=10,mx=Math.min(100,Math.ceil(Math.max(...e.map(x=>x[1]))/20)*20+20);
  const X=i=>L+i*(W-L-R)/39,Y=v=>T+(H-T-B)*(1-v/mx);let g="";
  for(let k=0;k<=mx;k+=20)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(k)}" y2="${Y(k)}" stroke="currentColor" opacity=".18"/><text x="${W-R+6}" y="${Y(k)+4}" font-size="11" fill="currentColor">${k}%</text>`;
  const lines=e.map(([t,v],j)=>{const h=hist(p.n+t,v);return `<polyline fill="none" stroke="${COL[j]}" stroke-width="2" stroke-linejoin="round" points="${h.map((y,i)=>X(i)+","+Y(y)).join(" ")}"/>`}).join("");
@@ -52,8 +58,13 @@ function market(){
  const p=P[S.cur],e=Object.entries(p.o);
  return `<button class="back" onclick="go('home')">&larr; All markets</button><div class="detail"><div>
  <div class="dh"><div class="av">${ini(p.n)}</div><div><h1>Which team will ${p.n} sign with?</h1></div></div><p class="sub">${p.r} · ${foot(p)}</p>
- ${chart(p)}
- <div class="list">${e.map(([t,v])=>`<div class="orow ${S.t===t?"sel":""}" onclick="S.t='${t}';render()"><span class="nm">${t}</span><span class="p">${v}%</span><button class="y" onclick="event.stopPropagation();S.t='${t}';S.side='Yes';render()">Yes ${v}¢</button><button class="n" onclick="event.stopPropagation();S.t='${t}';S.side='No';render()">No ${100-v}¢</button></div>`).join("")}</div></div>
+ ${chart(p)}<p class="note">Illustrative chart, not recorded probability history.</p>
+ <div class="list">${e.slice(0,S.expanded?e.length:4).map(([t,v])=>`<div class="orow ${S.t===t?"sel":""}" onclick="S.t='${t}';render()"><span class="nm">${t}</span><span class="p">${v}%</span><button class="y" onclick="event.stopPropagation();S.t='${t}';S.side='Yes';render()">Yes ${v}¢</button><button class="n" onclick="event.stopPropagation();S.t='${t}';S.side='No';render()">No ${100-v}¢</button></div>`).join("")}</div>
+ ${e.length>4?`<button class="btn2"
+ style="width:100%;margin-top:12px"
+ onclick="S.expanded=!S.expanded;render()">
+ ${S.expanded?"Show less":"Show more ("+(e.length-4)+" outcomes)"}
+ </button>`:""}</div>
  <aside class="trade"><h3>Buy ${S.side}</h3><div class="sm">${p.n} to ${S.t}</div>
  <div class="seg"><button class="y ${S.side==="Yes"?"on":""}" onclick="S.side='Yes';render()">Yes ${p.o[S.t]}¢</button><button class="n ${S.side==="No"?"on":""}" onclick="S.side='No';render()">No ${100-p.o[S.t]}¢</button></div>
  <div class="lbl"><span>Amount</span><span style="color:var(--mute);font-weight:500">pts</span></div>
@@ -86,16 +97,17 @@ function port(){
 async function loadLive(){
  try{
   const r=await fetch(API+"/markets?n_simulations=300");if(!r.ok)throw new Error("HTTP "+r.status);
-  const d=await r.json();if(!d.markets||!d.markets.length)throw new Error("no markets returned");
+  const d=await r.json();if(!Array.isArray(d.markets))throw new Error("no markets returned");
   const NP=d.markets.map(m=>({n:m.player_name,r:m.role+(m.is_overseas?", overseas":", Indian"),f:FILT[m.role]||"Batter",
-   foot:"Base ₹"+(m.base_price_lakhs/100)+" Cr · Est. ₹"+m.avg_price_cr+" Cr",
-   o:Object.fromEntries(Object.entries({...m.odds,Unsold:m.unsold}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>[t,Math.min(99,Math.max(1,Math.round(v)))]))}));
+   foot:"Base ₹"+(m.base_price_lakhs/100)+" Cr · Est. ₹"+(m.avg_price_cr==null?"—":Number(m.avg_price_cr).toFixed(2))+" Cr",
+   o:Object.fromEntries(Object.entries({...m.odds,Unsold:m.unsold}).sort((a,b)=>b[1]-a[1]).map(([t,v])=>[t,Math.min(99,Math.max(1,Math.round(v)))]))}));
   const same=S.src==="live"&&JSON.stringify(NP)===JSON.stringify(P);
   const cur=S.view==="mkt"&&P[S.cur]?P[S.cur].n:null;
   P=NP;S.src="live";
   if(S.view==="mkt"){const i=P.findIndex(x=>x.n===cur);if(i<0){S.view="home";toast("That player has just gone under the hammer")}else{S.cur=i;if(!(S.t in P[i].o))S.t=Object.keys(P[i].o)[0]}}
   if(!same)render();
- }catch(e){console.warn("Using demo odds:",e.message)}
+ }catch(e){console.warn("Market request failed:",e.message);
+ if(S.src!=="live"){S.src="error";render()}}
 }
 let R=[];
 function strip(){
