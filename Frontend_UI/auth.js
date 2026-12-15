@@ -1,5 +1,6 @@
-const API="http://"+(location.hostname||"127.0.0.1")+":8001";
-const $=id=>document.getElementById(id);
+const API = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:8001"
+  : "/api";const $=id=>document.getElementById(id);
 let mode="login",busy=false;
 const tokenNow=()=>{try{return localStorage.getItem("aiq_token")||sessionStorage.getItem("aiq_token")||""}catch(e){return ""}};
 const clearTok=()=>{try{localStorage.removeItem("aiq_token");sessionStorage.removeItem("aiq_token")}catch(e){}};
