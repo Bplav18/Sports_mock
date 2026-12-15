@@ -1,0 +1,6 @@
+{
+  "engine": "v3_multileague",
+  "simulations": 500,
+  "seed": 42,
+  "state": null
+}

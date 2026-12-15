@@ -1,0 +1,7 @@
+{
+  "engine": "v31",
+  "aggression": 3.0,
+  "simulations": 500,
+  "seed": 42,
+  "state": null
+}
